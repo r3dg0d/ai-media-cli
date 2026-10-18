@@ -11,6 +11,7 @@ from typing import Any
 
 from ai_media.editvideo import paths
 from ai_media.editvideo.models import default_model
+from ai_media.shared.nixos import nixos_ld_library_path as shared_nixos_ld_library_path
 
 
 class ScailNotReadyError(RuntimeError):
@@ -41,16 +42,7 @@ class GenerateRequest:
 
 def nixos_ld_library_path() -> str:
     """Prepend typical NixOS CUDA / driver libs like other ai-media wrappers."""
-    extras = [
-        "/run/opengl-driver/lib",
-        "/run/opengl-driver-32/lib",
-    ]
-    # Optional nix store hints if already on LD_LIBRARY_PATH
-    current = os.environ.get("LD_LIBRARY_PATH", "")
-    parts = [p for p in extras if Path(p).exists()]
-    if current:
-        parts.append(current)
-    return ":".join(parts)
+    return shared_nixos_ld_library_path()
 
 
 def python_for_scail() -> Path:

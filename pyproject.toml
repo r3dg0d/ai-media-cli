@@ -5,12 +5,12 @@ build-backend = "hatchling.build"
 [project]
 name = "ai-media-cli"
 version = "0.1.0"
-description = "Local-first AI media CLI suite: Qwen image, TRELLIS 3D, 3dai, editvideo"
+description = "Local-first AI media CLI suite: Qwen image, TRELLIS 3D, 3dai, editvideo, prompt2music"
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"
 authors = [{ name = "Vincent", email = "192937334+r3dg0d@users.noreply.github.com" }]
-keywords = ["ai", "cli", "image-generation", "qwen", "trellis", "terminal"]
+keywords = ["ai", "cli", "image-generation", "qwen", "trellis", "terminal", "music-generation", "mcp"]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Environment :: Console",
@@ -20,12 +20,15 @@ classifiers = [
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
   "Topic :: Multimedia :: Graphics",
+  "Topic :: Multimedia :: Sound/Audio",
 ]
 dependencies = [
   "rich>=13.7",
   "tomli>=2.0; python_version < '3.11'",
   "tomli-w>=1.0",
   "pillow>=10.0",
+  "tomlkit>=0.12",
+  "huggingface_hub>=0.30",
 ]
 
 [project.optional-dependencies]
@@ -42,7 +45,15 @@ qwen = [
 ]
 trellis = []
 scail = []  # deps via scripts/setup_scail_env.sh
-all = ["ai-media-cli[qwen,trellis,scail,dev]"]
+# prompt2music: the MCP server runs in the main env; model backends get their
+# own venvs (`prompt2music backends install NAME`) because upstream stacks
+# pin incompatible torch/transformers versions.
+mcp = ["mcp>=1.10"]
+# In-process MusicGen (optional; the managed backend venv is preferred).
+musicgen = ["torch>=2.4", "transformers>=4.45,<6", "numpy", "accelerate"]
+stems = ["torch>=2.1", "demucs>=4.1", "numpy"]
+music = ["ai-media-cli[mcp]"]
+all = ["ai-media-cli[qwen,trellis,scail,mcp,dev]"]
 
 [project.scripts]
 text2img = "ai_media.qwen.text2img:main"
@@ -50,6 +61,10 @@ img2img = "ai_media.qwen.img2img:main"
 3dai = "ai_media.threedai.cli:main"
 editvideo = "ai_media.editvideo.cli:main"
 ai-media = "ai_media.shared.diagnostics:main"
+prompt2music = "ai_media.music.cli:main"
+aimusic = "ai_media.music.cli:main_aimusic"
+prompt2music-mcp = "ai_media.music.mcp.server:main"
+aimusic-mcp = "ai_media.music.mcp.server:main_aimusic"
 
 [project.urls]
 Homepage = "https://github.com/r3dg0d/ai-media-cli"
@@ -68,7 +83,12 @@ include = ["src/ai_media", "tests", "README.md", "LICENSE", "CHANGELOG.md"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
-addopts = "-q"
+addopts = "-q -m 'not gpu and not network'"
+markers = [
+  "gpu: needs a CUDA GPU, a backend env and downloaded weights (run with -m gpu)",
+  "network: needs Hugging Face access (run with -m network)",
+  "slow: CPU-heavy contract tests (random-weight models)",
+]
 
 [tool.ruff]
 line-length = 100
@@ -77,3 +97,10 @@ src = ["src", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "W", "UP"]
+
+[tool.mypy]
+python_version = "3.11"
+files = ["src/ai_media/music"]
+ignore_missing_imports = true
+warn_unused_ignores = false
+check_untyped_defs = true

@@ -36,6 +36,7 @@ def run_doctor(*, as_json: bool = False) -> int:
         },
         "config_path": str(cfg.config_path()),
         "qwen": _qwen_status(),
+        "music": _music_status(),
     }
 
     if as_json:
@@ -55,7 +56,25 @@ def run_doctor(*, as_json: bool = False) -> int:
     info_panel("Terminal graphics", caps.as_dict(), console=console)
     info_panel("Memory (auto)", mem.as_dict(), console=console)
     info_panel("Qwen backend", report["qwen"], console=console)
+    info_panel("prompt2music", report["music"], console=console)
     return 0
+
+
+def _music_status() -> dict[str, object]:
+    """Cheap summary; `prompt2music doctor` has the full report."""
+    try:
+        from ai_media.music.config import load_music_config
+        from ai_media.music.manager import ModelManager
+
+        cfg = load_music_config(create=False)
+        installed = [m.spec.id for m in ModelManager(cfg).list_installed()]
+    except Exception as exc:  # music config errors must not break the umbrella doctor
+        return {"error": str(exc)}
+    return {
+        "installed_models": ", ".join(installed) or "none",
+        "ffmpeg": shutil.which("ffmpeg") is not None,
+        "details": "run `prompt2music doctor` (or `ai-media music doctor`)",
+    }
 
 
 def _qwen_status() -> dict[str, object]:
@@ -89,10 +108,18 @@ def _qwen_status() -> dict[str, object]:
 
 
 def main(argv: list[str] | None = None) -> None:
+    raw = sys.argv[1:] if argv is None else list(argv)
+    if raw and raw[0] == "music":
+        # Router: `ai-media music ...` is the prompt2music CLI.
+        from ai_media.music.cli import main as music_main_for
+
+        music_main_for(raw[1:], prog="ai-media music")
+        return
     parser = argparse.ArgumentParser(prog="ai-media", description="ai-media utilities")
     sub = parser.add_subparsers(dest="cmd")
     doctor = sub.add_parser("doctor", help="Environment diagnostics")
     doctor.add_argument("--json", action="store_true", help="JSON output")
+    sub.add_parser("music", help="Music generation (prompt2music); see `ai-media music --help`")
     parser.add_argument("--version", action="store_true", help="Print version")
     args = parser.parse_args(argv)
     if args.version or args.cmd is None:
