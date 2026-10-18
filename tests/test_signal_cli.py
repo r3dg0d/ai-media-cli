@@ -44,7 +44,9 @@ else:
 cli.main(args)
 '''
     env = os.environ.copy()
-    env["PYTHONPATH"] = str(Path(__file__).resolve().parents[1] / "src")
+    src = str(Path(__file__).resolve().parents[1] / "src")
+    # Prepend: packagers (e.g. Nix) provide dependencies through PYTHONPATH.
+    env["PYTHONPATH"] = os.pathsep.join(p for p in (src, env.get("PYTHONPATH", "")) if p)
     for name in ["XDG_CONFIG_HOME", "XDG_CACHE_HOME", "XDG_DATA_HOME"]:
         env[name] = str(tmp_path / name.lower())
     proc = subprocess.Popen([sys.executable, "-c", code, tool, str(ready)], env=env,

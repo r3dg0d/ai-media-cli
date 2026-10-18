@@ -131,3 +131,24 @@ def test_reset_keeps_backup(music_env):
 
 def test_schema_has_spec_sections():
     assert {"general", "hardware", "models", "generation", "mcp", "logging"} <= set(SCHEMA)
+
+
+def test_managed_config_is_read_only(music_env, monkeypatch, tmp_path):
+    """A Home Manager store symlink (or read-only file) is never rewritten."""
+    import os
+
+    monkeypatch.setattr(os, "access", lambda *_a, **_k: False)
+    cfg = load_music_config(music_env.path)
+    assert cfg.managed
+    cfg.set("general.quality", "best")  # in-memory change is fine
+    with pytest.raises(ConfigError, match="managed declaratively") as ei:
+        cfg.save()
+    assert "programs.prompt2music.settings" in (ei.value.hint or "")
+
+
+def test_home_manager_style_toml_loads(tmp_path):
+    path = tmp_path / "prompt2music.toml"
+    path.write_text('[general]\ndefault_model = "ace-step-1.5"\n\n[hardware]\nvram_limit_gb = 20\n')
+    cfg = load_music_config(path)
+    assert cfg.get("hardware.vram_limit_gb") == 20
+    assert cfg.get("mcp.allow_model_downloads") is False  # defaults fill the rest

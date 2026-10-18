@@ -22,6 +22,12 @@ their own setup scripts under `scripts/`.
 - Never commit secrets, weights, or multi-GB artifacts.
 - Fail closed for cloud/external calls in `3dai` / `editvideo`.
 - Match existing style: type hints, pathlib, argparse CLIs.
+- prompt2music: keep `ai_media/music/backends/*` and `worker.py` stdlib-only at
+  import time (they run inside backend venvs, some on Python 3.10). Declare
+  capabilities in `registry.py`; refuse unsupported operations instead of
+  approximating them. Mock or random-weight tests in CI; real-weight tests
+  carry `@pytest.mark.gpu` / `network`.
+- Checks: `ruff check src tests`, `mypy` (music package), `pytest`.
 
 ## Pull requests
 

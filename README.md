@@ -8,6 +8,8 @@ Local-first AI media CLI suite for Vincent ([@r3dg0d](https://github.com/r3dg0d)
 | `text2img-qwen` / `img2img-qwen` *(NixOS wrappers)* | Same Qwen CLIs without shadowing system LLaDA |
 | `3dai` | Multi-stage 3D asset pipeline (TRELLIS.2, fail-closed) |
 | `editvideo` | SCAIL-2 character animation / video jobs |
+| `prompt2music` / `aimusic` / `ai-media music` | Local music generation (ACE-Step 1.5, Stable Audio 3, MusicGen, HeartMuLa, YuE2), audio toolkit, stems, jobs |
+| `prompt2music-mcp` / `aimusic-mcp` | MCP server exposing music tools to Claude Code, OpenCode, Cursor, VS Code |
 | `ai-media doctor` | Environment / GPU / graphics diagnostics |
 
 Model weights are **not** bundled. Shared infrastructure (terminal graphics,
@@ -86,6 +88,47 @@ ai-media doctor
 
 Prefer `scripts/install_*_wrapper.sh` over rewriting engines.
 
+## prompt2music — local music generation
+
+*Your words. Your music. Your hardware.* Natural-language prompts and lyrics
+become music, made locally with open-weight models. No cloud inference.
+
+```bash
+pip install -e ".[mcp]"                         # CLI + MCP server (no torch)
+prompt2music doctor
+prompt2music models available                   # licences, sizes, tasks
+prompt2music backends install ace-step --yes    # isolated venv for the model family
+prompt2music models download ace-step-1.5       # shows size + licence, then verifies
+prompt2music generate "Beautiful ambient piano with soft strings" \
+  --model ace-step-1.5 --duration 20 --output test.wav
+claude mcp add prompt2music -- prompt2music-mcp # agents: generate, poll, fetch paths
+```
+
+| Model | Tasks | Vocals | Weights licence |
+| ----- | ----- | ------ | --------------- |
+| ACE-Step 1.5 (+ XL turbo) | text-to-music, song, edit, inpaint | yes | MIT |
+| Stable Audio 3 Small-Music / Medium | text-to-music, edit, inpaint, continue | no | Stability AI Community (gated, conditional commercial) |
+| MusicGen small/medium/large/melody | text-to-music, continue, melody | no | CC-BY-NC-4.0 (non-commercial) |
+| HeartMuLa oss-3B | song | yes | Apache-2.0 |
+| YuE2 3B | song (24 GB GPU) | yes | CC-BY-NC-4.0 (non-commercial) |
+| Demucs (htdemucs, …) | stem separation | — | MIT |
+
+Also included: prompt enhancement (rule-based, optional local LLM), lyrics
+templates and validation, generative continuation, inpainting and editing
+where the model supports it, an FFmpeg toolkit (convert, normalise, trim,
+fade, loop, mix, duck, waveform, spectrogram), video soundtracks
+(`prompt2music soundtrack --video clip.mp4`), a persistent job daemon, a
+library with reproducibility sidecars, measured benchmarks, and Nix/Home
+Manager modules.
+
+Verification status: the MusicGen and Demucs integrations run against the
+real upstream code in CI (tiny random-weight checkpoints). ACE-Step, Stable
+Audio 3, HeartMuLa and YuE2 follow upstream's documented API but have not yet
+run on real weights. See [docs/music/models.md](docs/music/models.md).
+
+Docs: [docs/music/](docs/music/README.md): installation, models, commands,
+MCP, NixOS, performance, troubleshooting.
+
 ## Related
 
 Text-to-video lives in its own repo: [r3dg0d/text2video](https://github.com/r3dg0d/text2video).
@@ -111,7 +154,7 @@ See [STATUS.md](STATUS.md).
 
 ## Cancellation
 
-`text2img`, `img2img`, `3dai`, and `editvideo` handle Ctrl+C (SIGINT) and SIGTERM
+`text2img`, `img2img`, `3dai`, `editvideo` and `prompt2music` handle Ctrl+C (SIGINT) and SIGTERM
 with exit code 130. Interrupts unwind active Python work, then run registered
 shutdown callbacks once. Active editvideo/3dai jobs record an `interrupt` stage
 with status `cancelled` when their job store remains writable. Interrupting a

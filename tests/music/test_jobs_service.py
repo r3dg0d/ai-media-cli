@@ -279,3 +279,12 @@ def test_systemd_unit():
     unit = daemon.systemd_unit("/run/current-system/sw/bin/prompt2music")
     assert "ExecStart=/run/current-system/sw/bin/prompt2music daemon run --idle-exit 0" in unit
 
+
+
+def test_waiting_on_queued_job_without_daemon_fails_fast(music_env):
+    from ai_media.music.errors import MusicError
+
+    store = JobStore()
+    job_id = store.create("generate", {})
+    with pytest.raises(MusicError, match="daemon is not running"):
+        daemon.follow(store, job_id, poll=0.05)

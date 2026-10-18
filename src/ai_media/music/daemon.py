@@ -260,9 +260,13 @@ def start(cfg: MusicConfig, *, idle_exit: float | None = None, wait: float = 15.
     argv = [sys.executable, "-m", "ai_media.music.daemon"]
     if idle_exit is not None:
         argv += ["--idle-exit", str(idle_exit)]
+    env = os.environ.copy()
+    # Nix-wrapped (and some zipapp) launchers add dependencies via site.addsitedir
+    # inside the script, so a bare `python -m` child would not see them.
+    env["PYTHONPATH"] = os.pathsep.join(p for p in sys.path if p and os.path.isdir(p))
     with open(log, "ab") as fh:
         subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=fh, stderr=fh,
-                         start_new_session=True, close_fds=True, env=os.environ.copy())
+                         start_new_session=True, close_fds=True, env=env)
     deadline = time.monotonic() + wait
     while time.monotonic() < deadline:
         current = status()
@@ -283,7 +287,7 @@ def stop(timeout: float = 30.0) -> dict[str, Any]:
         if not status()["running"]:
             return {"running": False, "stopped": True, "pid": pid}
         time.sleep(0.2)
-    os.kill(int(pid), signal.SIGKILL)
+    os.kill(int(pid), getattr(signal, "SIGKILL", signal.SIGTERM))
     return {"running": False, "stopped": True, "pid": pid, "killed": True}
 
 
@@ -303,8 +307,12 @@ def follow(store: JobStore, job_id: str, *, on_update: Any = None,
             seen = key
         if job.final:
             return job
-        if job.status != "queued" and not status()["running"]:
-            store.recover_orphans()
+        if not status()["running"]:
+            if job.status == "queued":
+                raise MusicError(f"job {job.id} is queued but the job daemon is not running",
+                                 hint="start it with `prompt2music daemon start`")
+            if job.daemon_pid != os.getpid():
+                store.recover_orphans()
         time.sleep(poll)
 
 

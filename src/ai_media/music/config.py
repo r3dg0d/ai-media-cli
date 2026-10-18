@@ -278,11 +278,26 @@ class MusicConfig:
         import tomlkit
 
         doc = self._ensure_document()
+        if self.managed:
+            raise ConfigError(
+                f"{self.path} is managed declaratively (read-only / Nix store)",
+                hint="change programs.prompt2music.settings in your Home Manager config, "
+                "or point PROMPT2MUSIC_CONFIG at a writable file",
+            )
         self.path.parent.mkdir(parents=True, exist_ok=True)
         tmp = self.path.with_suffix(".toml.tmp")
         tmp.write_text(tomlkit.dumps(doc), encoding="utf-8")
         os.replace(tmp, self.path)
         return self.path
+
+    @property
+    def managed(self) -> bool:
+        """True when the file is a Home Manager / Nix store symlink or read-only."""
+        if not self.path.exists():
+            return False
+        if self.path.is_symlink() and str(self.path.resolve()).startswith("/nix/store/"):
+            return True
+        return not os.access(self.path, os.W_OK)
 
     def _ensure_document(self) -> Any:
         if self._document is None:

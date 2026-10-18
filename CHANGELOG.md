@@ -7,6 +7,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **prompt2music** music generation subsystem (`ai_media.music`), exposed as
+  `prompt2music`, `aimusic`, `ai-media music`, and the MCP servers
+  `prompt2music-mcp` / `aimusic-mcp` (stdio default; HTTP bound to localhost,
+  bearer token required elsewhere).
+- Model registry with upstream-verified capabilities and licences: ACE-Step 1.5
+  (+ XL turbo), Stable Audio 3 Small-Music / Medium, MusicGen
+  small/medium/large/melody, HeartMuLa oss-3B, YuE2 3B, Demucs stem models.
+- Per-backend isolated venvs (`prompt2music backends install`) and a JSON-lines
+  worker process with cooperative and forced cancellation.
+- Hugging Face downloader: exact-size plans, licence acceptance, revision
+  pinning, resumable staging, sha256 / git-blob verification, atomic installs,
+  `models import` for local checkpoints.
+- SQLite job queue with a detached daemon (warm model reuse, idle unload,
+  orphan recovery), library with JSON sidecars, measured benchmarks.
+- FFmpeg audio toolkit, prompt enhancement and presets, lyrics tools, video
+  soundtrack workflow, GPU/VRAM planning with a cross-process GPU lock.
+- Nix package, Home Manager module (settings, systemd user daemon, MCP client
+  config) and NixOS module; `scripts/install_music_wrappers.sh`.
+- `ai-media doctor` reports a prompt2music summary.
+
+### Changed
+
+- NixOS driver library path helper moved to `ai_media.shared.nixos`; editvideo
+  uses it (behaviour unchanged).
+- `tests/test_signal_cli.py` prepends `src/` to `PYTHONPATH` instead of
+  replacing it, so the suite also passes under Nix.
+
 ### Fixed
 
 - editvideo persists a completed job, including its output path, before the

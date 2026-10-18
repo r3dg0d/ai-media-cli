@@ -1,6 +1,6 @@
 # Status — ai-media-cli 0.1.0
 
-Last updated: 2026-10-02 19:30 PT (published repo + editvideo cancel persist)
+Last updated: 2026-10-18 (prompt2music music subsystem)
 
 ## Implemented (unit-testable, no GPU)
 
@@ -72,3 +72,23 @@ Last updated: 2026-10-02 19:30 PT (published repo + editvideo cancel persist)
 ## 2026-10-02 — editvideo completion is saved before open
 
 - Finished editvideo jobs are marked `completed` (with the output path) before the open-video prompt. Interrupting that prompt no longer leaves the job at `running`.
+
+## 2026-10-18 — prompt2music (music generation + MCP)
+
+| Area | Status |
+| ---- | ------ |
+| CLI `prompt2music` / `aimusic` / `ai-media music`, MCP `prompt2music-mcp` / `aimusic-mcp` | done |
+| Registry, config (TOML, validated, comment-preserving), doctor, setup wizard | done |
+| HF downloader (plan, licence, resume, verify, atomic), import, verify, update, remove | done (fake-Hub tests; real Hub not reachable from dev container) |
+| Worker/engine, isolated backend venvs, GPU budget + lock, cancellation | done |
+| MusicGen backend | contract-tested with real transformers code + random weights |
+| Demucs stems | contract-tested with real demucs code + `demucs_unittest` |
+| ACE-Step 1.5, Stable Audio 3, HeartMuLa, YuE2 backends | written to documented upstream API; **not yet run on real weights** |
+| Jobs daemon, library, benchmarks, audio toolkit, soundtrack workflow | done |
+| MCP server (30 tools, resources, security policy, audit log) | done; real stdio client tests on SDK 2.2 and 1.29 |
+| Nix package / HM module / NixOS module | package built + tests pass on nixos-unstable; modules evaluated with stubs |
+
+Still to do on the RTX 4090 workstation (needs GPU + Hugging Face access):
+`prompt2music backends install ace-step`, `pytest -m "gpu and network"`,
+`prompt2music benchmark --all-installed`. No real-weight benchmark numbers exist
+yet.
