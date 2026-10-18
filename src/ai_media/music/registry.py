@@ -122,7 +122,7 @@ _ACE_MAIN = Source(
     ),
     subdir="checkpoints",
 )
-_ACE_CAPS = dict(
+_ACE_CAPS: dict[str, Any] = dict(
     vocals=True,
     lyrics=True,
     instrumental=True,
@@ -153,7 +153,7 @@ _SA_NOTES = (
 
 _MG_LICENSE = "CC-BY-NC-4.0 (weights); MIT (code)"
 _MG_URL = "https://huggingface.co/facebook/musicgen-small"
-_MG_CAPS = dict(
+_MG_CAPS: dict[str, Any] = dict(
     vocals=False,
     lyrics=False,
     instrumental=True,

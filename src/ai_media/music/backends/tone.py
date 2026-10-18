@@ -34,7 +34,8 @@ class ToneBackend(MusicBackend):
         root = 220.0 * (2 ** ((seed % 12) / 12))
         freqs = (root, root * 5 / 4, root * 3 / 2)
         frames = int(request.duration * SAMPLE_RATE)
-        delay = float(self.options.get("seconds_per_step", 0.0))
+        delay = float(request.extra.get("seconds_per_step",
+                                        self.options.get("seconds_per_step", 0.0)))
         outputs = []
         base = request.output_path or (output_dir / "tone.wav")
         for b in range(request.batch_size):

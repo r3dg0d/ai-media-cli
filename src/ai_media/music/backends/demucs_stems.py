@@ -32,7 +32,7 @@ class DemucsBackend(MusicBackend):
 
         started = time.perf_counter()
         self.torch = torch
-        self.separator = Separator(model=self.options.get("demucs_name", "htdemucs"),
+        self.separator: Any = Separator(model=self.options.get("demucs_name", "htdemucs"),
                                    device=device, progress=False)
         self.device = device
         self.load_seconds = time.perf_counter() - started

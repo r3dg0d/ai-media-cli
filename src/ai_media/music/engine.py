@@ -314,9 +314,15 @@ class Engine:
 
     # -- work -----------------------------------------------------------------
     def _client_for(self, spec: ModelSpec) -> LoadedModel:
-        if self.loaded is None or self.loaded.spec.id != spec.id or not self.loaded.client.alive:
+        loaded = self.loaded
+        if loaded is None or loaded.spec.id != spec.id:
             raise BackendNotReadyError(f"{spec.id} is not loaded")
-        return self.loaded
+        if not loaded.client.alive:
+            tail = loaded.client.log_tail()
+            self.unload()  # the next load() starts a fresh worker
+            raise GenerationError("backend worker exited unexpectedly",
+                                  hint=f"see {loaded.client.log_path}\n{tail}")
+        return loaded
 
     def generate(self, spec: ModelSpec, request: GenerationRequest, output_dir: Path, *,
                  on_progress: ProgressFn | None = None) -> dict[str, Any]:

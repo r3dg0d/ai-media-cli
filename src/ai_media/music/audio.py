@@ -162,7 +162,10 @@ def info(path: Path) -> AudioInfo:
         raise InvalidRequestError(f"{path} contains no audio stream")
     stream, fmt = streams[0], data.get("format", {})
     duration = float(stream.get("duration") or fmt.get("duration") or 0.0)
-    tags = {str(k).lower(): str(v) for k, v in (fmt.get("tags") or {}).items()}
+    # Ogg/Opus keep tags on the stream; other containers on the format.
+    tags = {str(k).lower(): str(v) for k, v in (stream.get("tags") or {}).items()
+            if not str(k).startswith("_")}
+    tags.update({str(k).lower(): str(v) for k, v in (fmt.get("tags") or {}).items()})
     bit_rate = fmt.get("bit_rate")
     return AudioInfo(
         path=str(path),
@@ -269,8 +272,8 @@ def normalize(src: Path, dest: Path, *, mode: str = "loudness", target: float | 
     if mode == "peak":
         tgt = -1.0 if target is None else target
         peak = levels(src)["max_volume_db"]
-        if peak is None or peak == -math.inf:
-            raise InvalidRequestError("cannot peak-normalise silence")
+        if peak is None or peak <= SILENCE_DB:
+            raise InvalidRequestError(f"cannot peak-normalise near-silence (peak {peak} dBFS)")
         gain = tgt - peak
         _ffmpeg([src], dest, [f"volume={gain:.3f}dB"], overwrite=overwrite)
         return {"mode": "peak", "target_dbfs": tgt, "gain_db": round(gain, 3),

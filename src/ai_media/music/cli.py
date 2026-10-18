@@ -6,7 +6,7 @@ import argparse
 import json
 import os
 import sys
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -484,7 +484,7 @@ def _gen_params(ctx: Ctx, args: argparse.Namespace, task: str) -> dict[str, Any]
 
 
 def _print_table(ctx: Ctx, title: str, columns: tuple[str, ...],
-                 rows: list[tuple[str, ...]], optional: tuple[str, ...] = ()) -> None:
+                 rows: Sequence[Sequence[str]], optional: tuple[str, ...] = ()) -> None:
     """One line per row: fixed columns keep their content width, the last
     column absorbs the rest (ellipsis). ``optional`` columns are dropped, in
     order, until the table fits the terminal."""
@@ -506,8 +506,8 @@ def _print_table(ctx: Ctx, title: str, columns: tuple[str, ...],
                              max_width=last_width)
         else:
             table.add_column(columns[i], no_wrap=True, min_width=widths[i])
-    rows = [tuple(r[i] for i in keep) for r in rows]
-    for row in rows:
+    kept = [tuple(str(r[i]) for i in keep) for r in rows]
+    for row in kept:
         table.add_row(*row)
     ctx.out.print(table)
 
@@ -1011,20 +1011,20 @@ def cmd_models(ctx: Ctx, args: argparse.Namespace) -> int:
         ctx.ok(f"removed {spec.id} ({freed / 1024**3:.2f} GB freed)")
         return 0
     if action == "cache":
-        report = mgr.cache_report()
+        usage = mgr.cache_report()
         if args.clean:
-            report["cleaned_bytes"] = mgr.clean_partial()
+            usage["cleaned_bytes"] = mgr.clean_partial()
         if ctx.json:
-            ctx.emit(report)
+            ctx.emit(usage)
         else:
-            ctx.out.print(f"models dir : {report['models_dir']}")
-            ctx.out.print(f"installed  : {report['installed_bytes'] / 1024**3:.2f} GB "
-                          f"in {len(report['installed'])} model(s)")
-            for name, size in report["partial_downloads"].items():
+            ctx.out.print(f"models dir : {usage['models_dir']}")
+            ctx.out.print(f"installed  : {usage['installed_bytes'] / 1024**3:.2f} GB "
+                          f"in {len(usage['installed'])} model(s)")
+            for name, size in usage["partial_downloads"].items():
                 ctx.out.print(f"partial    : {name} {size / 1024**3:.2f} GB")
-            ctx.out.print(f"free disk  : {report['free_bytes'] / 1024**3:.1f} GB")
+            ctx.out.print(f"free disk  : {usage['free_bytes'] / 1024**3:.1f} GB")
             if args.clean:
-                ctx.ok(f"cleaned {report['cleaned_bytes'] / 1024**3:.2f} GB")
+                ctx.ok(f"cleaned {usage['cleaned_bytes'] / 1024**3:.2f} GB")
         return 0
     if action == "load":
         from ai_media.music.gpu import parse_size_gb

@@ -44,7 +44,7 @@ def _server_class() -> Any:
         return MCPServer
     except ImportError:
         try:
-            from mcp.server.fastmcp import FastMCP
+            from mcp.server.fastmcp import FastMCP  # type: ignore[attr-defined]  # SDK v1
         except ImportError as exc:
             raise ConfigError("the MCP SDK is not installed",
                               hint="pip install 'ai-media-cli[mcp]'") from exc
@@ -72,11 +72,12 @@ def build_server(cfg: MusicConfig) -> Any:
     state = State(cfg)
     tool_error = _tool_error_class()
     for tool in make_tools(state):
-        annotations = ToolAnnotations(
-            readOnlyHint=tool.read_only,
-            destructiveHint=tool.destructive,
-            openWorldHint=tool.name == "music_model_download",
-        )
+        # Wire-format aliases validate on both SDK v1 (camelCase fields) and v2.
+        annotations = ToolAnnotations.model_validate({
+            "readOnlyHint": tool.read_only,
+            "destructiveHint": tool.destructive,
+            "openWorldHint": tool.name == "music_model_download",
+        })
         server.add_tool(wrap(state, tool, raise_as=tool_error), name=tool.name,
                         description=tool.description, annotations=annotations,
                         structured_output=True)

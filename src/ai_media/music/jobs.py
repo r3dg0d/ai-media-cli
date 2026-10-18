@@ -5,6 +5,7 @@ States: queued → loading → running → processing → completed | failed | c
 
 from __future__ import annotations
 
+import builtins
 import os
 import sqlite3
 import uuid
@@ -111,9 +112,10 @@ class JobStore:
         return JobRecord.from_row(row)
 
     def list(self, *, status: str | None = None, limit: int = 50,
-             source: str | None = None) -> list[JobRecord]:
+             source: str | None = None) -> builtins.list[JobRecord]:
         sql = "SELECT * FROM jobs"
-        where, args = [], []
+        where: builtins.list[str] = []
+        args: builtins.list[Any] = []
         if status == "active":
             where.append(f"status IN ({','.join('?' * len(ACTIVE))})")
             args.extend(ACTIVE)
@@ -198,7 +200,7 @@ class JobStore:
             raise
         return self.get(job.id)
 
-    def recover_orphans(self) -> list[str]:
+    def recover_orphans(self) -> builtins.list[str]:
         """Fail jobs left active by a daemon that no longer exists."""
         recovered = []
         for job in self.list(status="active", limit=1000):

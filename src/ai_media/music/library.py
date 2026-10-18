@@ -8,6 +8,7 @@ library versions.
 
 from __future__ import annotations
 
+import builtins
 import shutil
 import sqlite3
 import uuid
@@ -68,12 +69,12 @@ class Library:
         data["exists"] = Path(data["path"]).is_file()
         return data
 
-    def list(self, *, limit: int = 50) -> list[dict[str, Any]]:
+    def list(self, *, limit: int = 50) -> builtins.list[dict[str, Any]]:
         rows = self.conn.execute("SELECT * FROM tracks ORDER BY created_at DESC, rowid DESC "
                                  "LIMIT ?", (limit,)).fetchall()
         return [self._row(r) for r in rows]
 
-    def search(self, query: str, *, limit: int = 50) -> list[dict[str, Any]]:
+    def search(self, query: str, *, limit: int = 50) -> builtins.list[dict[str, Any]]:
         like = f"%{query}%"
         rows = self.conn.execute(
             "SELECT * FROM tracks WHERE prompt LIKE ? OR model LIKE ? OR id LIKE ? OR "
