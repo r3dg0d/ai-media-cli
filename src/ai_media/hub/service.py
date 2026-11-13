@@ -119,7 +119,7 @@ def describe(
             }
         )
         return out
-    report = A.check(adapter, model, hw=hw, fit=fit)
+    report = A.check(adapter, model, hw=hw, fit=None if model.get("mock") else fit)
     weights_missing = any(m["kind"] == "weights" for m in report["missing"])
     out.update(
         {
@@ -172,6 +172,34 @@ def models(
             and bool(d["local_benchmarks"] or d["published_benchmarks"]) != benchmarked
         ):
             continue
+        out.append(d)
+    if (
+        "selftest" in A.ADAPTERS
+        and capability in (None, "text-to-image")
+        and not installed
+        and not fit
+        and not benchmarked
+    ):
+        # Only when AI_MEDIA_HUB_SELFTEST=1: a labelled mock so front ends can exercise the job
+        # path without a model.
+        mock = {
+            "id": "selftest",
+            "name": "MOCK self-test (no model, not inference)",
+            "capability": "text-to-image",
+            "subtasks": ["generation"],
+            "adapter": "selftest",
+            "availability": "weights",
+            "rank": 99,
+            "mock": True,
+            "license": {"name": "n/a"},
+            "release": {},
+            "memory": {},
+            "benchmarks": [],
+            "sources": [],
+            "notes": "Writes a 64x64 placeholder so the job, progress and cancel paths can be tested.",
+        }
+        d = describe(mock, hw, llm_state, [])
+        d["fit"] = {"status": "cpu", "basis": "n/a", "reason": "mock: runs no model"}
         out.append(d)
     out.sort(
         key=lambda d: (

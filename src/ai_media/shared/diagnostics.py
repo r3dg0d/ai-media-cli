@@ -118,7 +118,8 @@ def main(argv: list[str] | None = None) -> None:
     from ai_media.hub.cli import COMMANDS as hub_commands
 
     if raw and raw[0] in hub_commands:
-        # Router: catalog / run / jobs / llm / chat / bench / state are the hub (shared with the widget and MCP).
+        # Router: catalog / run / jobs / llm / chat / bench / state are the hub
+        # (shared with the widget and MCP).
         from ai_media.hub.cli import run as hub_run
 
         sys.exit(hub_run(raw))

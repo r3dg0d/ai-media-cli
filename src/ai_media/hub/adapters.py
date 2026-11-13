@@ -574,7 +574,7 @@ def check(
                 "fix": "run on the GPU workstation; check the driver with `nvidia-smi`",
             }
         )
-    if fit and fit.get("status") == "no-fit":
+    if fit and fit.get("status") == "no-fit" and not any(m["kind"] == "hardware" for m in missing):
         missing.append(
             {
                 "kind": "hardware",
