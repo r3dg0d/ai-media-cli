@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install prompt2music / aimusic / prompt2music-mcp / aimusic-mcp into ~/.local/bin
+# Install prompt2music / aimusic / prompt2music-mcp / aimusic-mcp / ai-media-mcp into ~/.local/bin
 # from an XDG venv (no flake required). Mirrors install_qwen_wrappers.sh.
 #
 # The CLI venv is light (no torch). Model backends get their own venvs later:
@@ -33,7 +33,7 @@ else
   "$VENV_DIR/bin/python" -m pip install -e "$REPO_ROOT[mcp]"
 fi
 
-for NAME in prompt2music aimusic prompt2music-mcp aimusic-mcp; do
+for NAME in prompt2music aimusic prompt2music-mcp aimusic-mcp ai-media-mcp; do
   WRAPPER="$BIN_DIR/$NAME"
   cat > "$WRAPPER" <<WRAP
 #!/usr/bin/env bash

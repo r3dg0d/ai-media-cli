@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "ai-media": {
+      "command": "ai-media-mcp",
+      "args": []
+    }
+  }
+}

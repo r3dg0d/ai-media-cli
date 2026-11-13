@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Added
+- `ai_media.hub`: refreshable model catalog with GPU fit, adapters over the existing CLIs,
+  a shared job runner (GPU lock, progress, cancel, recovery), local LLM discovery, streamed
+  chat and bounded benchmarks, and a benchmark store. New `ai-media` subcommands: `catalog`,
+  `run`, `jobs`, `llm`, `chat`, `bench`, `state`, `adapters`, `caps`.
+- `ai-media-mcp`: MCP server for text-to-image, image-to-image, 3D, video editing, music and
+  local LLMs. `prompt2music-mcp` is unchanged.
+- Docs: `docs/hub/README.md`, `docs/hub/mcp.md`.
+
 ## [Unreleased]
 
 ### Added

@@ -115,7 +115,16 @@ def main(argv: list[str] | None = None) -> None:
 
         music_main_for(raw[1:], prog="ai-media music")
         return
-    parser = argparse.ArgumentParser(prog="ai-media", description="ai-media utilities")
+    from ai_media.hub.cli import COMMANDS as hub_commands
+
+    if raw and raw[0] in hub_commands:
+        # Router: catalog / run / jobs / llm / chat / bench / state are the hub (shared with the widget and MCP).
+        from ai_media.hub.cli import run as hub_run
+
+        sys.exit(hub_run(raw))
+    parser = argparse.ArgumentParser(
+        prog="ai-media", description="ai-media utilities",
+        epilog="hub commands: " + ", ".join(hub_commands) + "  (see `ai-media catalog --help`)")
     sub = parser.add_subparsers(dest="cmd")
     doctor = sub.add_parser("doctor", help="Environment diagnostics")
     doctor.add_argument("--json", action="store_true", help="JSON output")

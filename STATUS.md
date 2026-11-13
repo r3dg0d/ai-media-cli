@@ -92,3 +92,19 @@ Still to do on the RTX 4090 workstation (needs GPU + Hugging Face access):
 `prompt2music backends install ace-step`, `pytest -m "gpu and network"`,
 `prompt2music benchmark --all-installed`. No real-weight benchmark numbers exist
 yet.
+
+## 2026-11-13 — hub: catalog, shared jobs, adapters, local LLM, ai-media-mcp
+
+Written and tested in a container with **no GPU, no model weights and no access to huggingface.co**.
+
+| Area | Status |
+| ---- | ------ |
+| `ai-media catalog/run/jobs/llm/chat/bench/state/adapters` | done; unit and subprocess tests |
+| Job worker: GPU lock shared with prompt2music, progress, cancel, lost-worker detection | done; tested with the mock adapter |
+| `ai-media-mcp` (16 tools, `--include-music`) | done; discovery and calls verified over stdio with the official client |
+| prompt2music through the hub | real run of the `test-tone` diagnostic (CPU); no music model inference |
+| Local LLM chat / benchmark | protocol-tested against a fake Ollama / llama.cpp server; **no real model** |
+| Qwen, LLaDA, TRELLIS/3dai, SCAIL/editvideo through the hub | argument lists unit-tested; **never executed** (no weights, no GPU) |
+| LLaDA flag mapping | unverified: llada-cli was not available; flags are checked against `--help` at run time |
+| Catalog revisions | unverified for image/3D/video/LLM entries; run `ai-media catalog refresh` on a machine that can reach Hugging Face |
+| Local benchmarks | none recorded; run `ai-media bench run ...` and `ai-media llm bench ...` on the workstation |

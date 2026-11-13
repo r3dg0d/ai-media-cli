@@ -1,0 +1,1497 @@
+{
+ "schema": 1,
+ "generated": "2026-11-13",
+ "evidence_note": "Written from web research on 2026-11-13 without access to huggingface.co. Dates, licences and sizes marked 'reported' or 'unverified' come from secondary sources and must be confirmed on the model card. No entry here was measured on the target workstation except where a benchmark cites this repo's STATUS.md.",
+ "models": [
+  {
+   "id": "qwen-image-2.1",
+   "name": "Qwen-Image-2.1",
+   "capability": "text-to-image",
+   "subtasks": [
+    "generation"
+   ],
+   "availability": "weights",
+   "adapter": "qwen-text2img",
+   "rank": 1,
+   "aliases": [
+    "qwen-image"
+   ],
+   "release": {
+    "hf_repo": "Qwen/Qwen-Image-2.1",
+    "revision": null,
+    "pinned_revision": null,
+    "date": "2026-09-20",
+    "url": "https://huggingface.co/Qwen/Qwen-Image-2.1",
+    "revision_status": "unverified: secondary source; Hugging Face was not reachable when this entry was written, run `ai-media catalog refresh` to pin the revision"
+   },
+   "license": {
+    "name": "Qwen Research License (reported)",
+    "access": "open download",
+    "commercial": "no (reported); separate licence needed",
+    "gated": false,
+    "note": "Reporting is mixed; read the LICENSE file on the model card before any commercial use."
+   },
+   "runtime": [
+    "diffusers QwenImage21Pipeline (transformers>=5.17)",
+    "ComfyUI",
+    "GGUF (community)"
+   ],
+   "precision": "bf16",
+   "weights_gb": 33,
+   "memory": {
+    "gpu_resident_gb": 36,
+    "gpu_offload_gb": 16,
+    "cpu_ram_gb": null,
+    "documented": "no official VRAM table; ~33 GB bf16 checkpoint on disk",
+    "basis": "estimated from file size; sequential CPU offload proven on 24 GB in this repo"
+   },
+   "inputs": [
+    "text"
+   ],
+   "outputs": [
+    "PNG/WebP/JPEG",
+    "RGBA (transparent)"
+   ],
+   "benchmarks": [
+    {
+     "metric": "wall time, 512x512, 8 steps",
+     "value": "~29 s",
+     "settings": "RTX 4090, bf16, sequential CPU offload, seed 7",
+     "source": "ai-media-cli STATUS.md (recorded on the workstation)",
+     "date": "2026-09-22"
+    }
+   ],
+   "notes": "One checkpoint does text-to-image and instruction editing. 7B single-stream DiT with a Qwen3-VL 8B text encoder (reported).",
+   "sources": [
+    "https://huggingface.co/Qwen/Qwen-Image-2.1",
+    "https://runtimewire.com/article/alibaba-qwen-image-2-1-transparent-editing-research-license",
+    "https://braindetox.kr/en/posts/qwen_image_2_1_unified_generation_2026.html",
+    "https://codersera.com/blog/how-to-run-qwen-image-2-1-locally-2026/"
+   ]
+  },
+  {
+   "id": "qwen-image-2.1-edit",
+   "name": "Qwen-Image-2.1 (editing path)",
+   "capability": "image-to-image",
+   "subtasks": [
+    "editing",
+    "image-conditioned"
+   ],
+   "availability": "weights",
+   "adapter": "qwen-img2img",
+   "rank": 1,
+   "release": {
+    "hf_repo": "Qwen/Qwen-Image-2.1",
+    "revision": null,
+    "pinned_revision": null,
+    "date": "2026-09-20",
+    "url": "https://huggingface.co/Qwen/Qwen-Image-2.1",
+    "revision_status": "unverified: secondary source; Hugging Face was not reachable when this entry was written, run `ai-media catalog refresh` to pin the revision"
+   },
+   "license": {
+    "name": "Qwen Research License (reported)",
+    "access": "open download",
+    "commercial": "no (reported); separate licence needed",
+    "gated": false
+   },
+   "runtime": [
+    "diffusers QwenImage21Pipeline"
+   ],
+   "precision": "bf16",
+   "weights_gb": 33,
+   "memory": {
+    "gpu_resident_gb": 36,
+    "gpu_offload_gb": 16,
+    "cpu_ram_gb": null,
+    "documented": "none official",
+    "basis": "estimated; sequential CPU offload proven on 24 GB in this repo"
+   },
+   "inputs": [
+    "text",
+    "1+ reference images"
+   ],
+   "outputs": [
+    "PNG/WebP/JPEG",
+    "RGBA"
+   ],
+   "benchmarks": [
+    {
+     "metric": "wall time, 1024x1024 edit, 8 steps",
+     "value": "~79 s",
+     "settings": "RTX 4090, bf16, sequential CPU offload, seed 9",
+     "source": "ai-media-cli STATUS.md (recorded on the workstation)",
+     "date": "2026-09-22"
+    }
+   ],
+   "notes": "Instruction editing and multi-reference conditioning in the same weights as text-to-image. Not a mask inpainting model.",
+   "sources": [
+    "https://huggingface.co/Qwen/Qwen-Image-2.1",
+    "https://mer.vin/news/qwen-image-2-1-whats-new-in-alibabas-latest-open-weight-image-model/"
+   ]
+  },
+  {
+   "id": "llada-image-turbo",
+   "name": "LLaDA-Image Turbo",
+   "capability": "text-to-image",
+   "subtasks": [
+    "generation"
+   ],
+   "availability": "weights",
+   "adapter": "llada-text2img",
+   "rank": 2,
+   "release": {
+    "hf_repo": "inclusionAI/LLaDA-Image-Turbo",
+    "revision": null,
+    "pinned_revision": null,
+    "date": "2026-09-03",
+    "url": "https://huggingface.co/inclusionAI/LLaDA-Image-Turbo",
+    "revision_status": "unverified: repo id inferred from the publisher name; secondary source; Hugging Face was not reachable when this entry was written, run `ai-media catalog refresh` to pin the revision"
+   },
+   "license": {
+    "name": "unverified",
+    "access": "open download",
+    "commercial": null,
+    "gated": false,
+    "note": "Licence not confirmed from a primary source."
+   },
+   "runtime": [
+    "system llada-cli (text2img / img2img)",
+    "ComfyUI node pack"
+   ],
+   "precision": "bf16 or INT8 transformer; Q4_K_M GGUF text encoder",
+   "weights_gb": null,
+   "memory": {
+    "gpu_resident_gb": null,
+    "gpu_offload_gb": null,
+    "cpu_ram_gb": null,
+    "documented": "none found",
+    "basis": "unknown"
+   },
+   "inputs": [
+    "text"
+   ],
+   "outputs": [
+    "image"
+   ],
+   "benchmarks": [],
+   "notes": "6B model distilled to 2-4 sampling steps (base model: 50). This is what the system `text2img` runs; the hub never replaces it with Qwen.",
+   "sources": [
+    "https://huggingface.co/papers/2609.03796",
+    "https://comfyui-wiki.com/en/models/llada-image/llada-image-turbo",
+    "https://comfyui-wiki.com/news/2026-09-06-llada-image"
+   ]
+  },
+  {
+   "id": "llada-image-turbo-edit",
+   "name": "LLaDA-Image Turbo (editing path)",
+   "capability": "image-to-image",
+   "subtasks": [
+    "editing"
+   ],
+   "availability": "weights",
+   "adapter": "llada-img2img",
+   "rank": 2,
+   "release": {
+    "hf_repo": "inclusionAI/LLaDA-Image-Turbo",
+    "revision": null,
+    "pinned_revision": null,
+    "date": "2026-09-03",
+    "url": "https://huggingface.co/inclusionAI/LLaDA-Image-Turbo",
+    "revision_status": "unverified: repo id inferred; secondary source; Hugging Face was not reachable when this entry was written, run `ai-media catalog refresh` to pin the revision"
+   },
+   "license": {
+    "name": "unverified",
+    "access": "open download",
+    "commercial": null,
+    "gated": false
+   },
+   "runtime": [
+    "system llada-cli (img2img)"
+   ],
+   "precision": "bf16 or INT8",
+   "weights_gb": null,
+   "memory": {
+    "gpu_resident_gb": null,
+    "gpu_offload_gb": null,
+    "cpu_ram_gb": null,
+    "documented": "none found",
+    "basis": "unknown"
+   },
+   "inputs": [
+    "text",
+    "image (sides divisible by 32)"
+   ],
+   "outputs": [
+    "image"
+   ],
+   "benchmarks": [],
+   "notes": "Native editing path with reference preservation, not a denoise-strength img2img, so there is no strength setting.",
+   "sources": [
+    "https://comfyui-wiki.com/en/models/llada-image/llada-image-turbo"
+   ]
+  },
+  {
+   "id": "z-image-turbo",
+   "name": "Z-Image Turbo",
+   "capability": "text-to-image",
+   "subtasks": [
+    "generation"
+   ],
+   "availability": "weights",
+   "adapter": null,
+   "rank": 3,
+   "release": {
+    "hf_repo": "Tongyi-MAI/Z-Image-Turbo",
+    "revision": null,
+    "pinned_revision": null,
+    "date": "2025-11",
+    "url": "https://huggingface.co/Tongyi-MAI/Z-Image-Turbo",
+    "revision_status": "unverified: secondary source; Hugging Face was not reachable when this entry was written, run `ai-media catalog refresh` to pin the revision"
+   },
+   "license": {
+    "name": "Apache-2.0 (reported)",
+    "access": "open download",
+    "commercial": "yes (reported)",
+    "gated": false
+   },
+   "runtime": [
+    "diffusers",
+    "ComfyUI",
+    "GGUF"
+   ],
+   "precision": "bf16; GGUF quants",
+   "weights_gb": null,
+   "memory": {
+    "gpu_resident_gb": 16,
+    "gpu_offload_gb": 6,
+    "cpu_ram_gb": null,
+    "documented": "community: runs quantized from ~6 GB",
+    "basis": "estimated from secondary sources"
+   },
+   "inputs": [
+    "text"
+   ],
+   "outputs": [
+    "image"
+   ],
+   "benchmarks": [],
+   "unsupported_reason": "no adapter yet; listed as the fast, permissively licensed alternative",
+   "notes": "Distilled few-step model, strong in-image text. Speed pick for 24 GB.",
+   "sources": [
+    "https://lilting.ch/en/articles/z-image-vs-flux-sd",
+    "https://thundercompute.com/blog/best-open-source-image-generation-models"
+   ]
+  },
+  {
+   "id": "flux.2-dev",
+   "name": "FLUX.2 [dev]",
+   "capability": "text-to-image",
+   "subtasks": [
+    "generation"
+   ],
+   "availability": "weights",
+   "adapter": null,
+   "rank": 4,
+   "release": {
+    "hf_repo": "black-forest-labs/FLUX.2-dev",
+    "revision": null,
+    "pinned_revision": null,
+    "date": "2025-11",
+    "url": "https://huggingface.co/black-forest-labs/FLUX.2-dev",
+    "revision_status": "unverified: secondary source; Hugging Face was not reachable when this entry was written, run `ai-media catalog refresh` to pin the revision"
+   },
+   "license": {
+    "name": "FLUX.2-dev Non-Commercial License",
+    "access": "gated download",
+    "commercial": "no",
+    "gated": true
+   },
+   "runtime": [
+    "diffusers",
+    "ComfyUI",
+    "GGUF"
+   ],
+   "precision": "bf16; fp8; GGUF Q4",
+   "weights_gb": null,
+   "memory": {
+    "gpu_resident_gb": 48,
+    "gpu_offload_gb": 24,
+    "cpu_ram_gb": null,
+    "documented": "32B parameters; guides list 24 GB+ (8 GB with GGUF Q4)",
+    "basis": "estimated from secondary sources"
+   },
+   "inputs": [
+    "text",
+    "reference images"
+   ],
+   "outputs": [
+    "image"
+   ],
+   "benchmarks": [],
+   "unsupported_reason": "no adapter yet; gated, non-commercial",
+   "notes": "Often ranked first for open-weight quality; also does single- and multi-reference editing.",
+   "sources": [
+    "https://andrew.ooo/answers/best-open-weight-image-generation-models-2026-ranked/",
+    "https://artificialanalysis.ai/image/leaderboard/text-to-image/open-weights"
+   ]
+  },
+  {
+   "id": "flux.2-dev-edit",
+   "name": "FLUX.2 [dev] (reference editing)",
+   "capability": "image-to-image",
+   "subtasks": [
+    "editing",
+    "image-conditioned"
+   ],
+   "availability": "weights",
+   "adapter": null,
+   "rank": 3,
+   "release": {
+    "hf_repo": "black-forest-labs/FLUX.2-dev",
+    "revision": null,
+    "pinned_revision": null,
+    "date": "2025-11",
+    "url": "https://huggingface.co/black-forest-labs/FLUX.2-dev",
+    "revision_status": "unverified: secondary source; Hugging Face was not reachable when this entry was written, run `ai-media catalog refresh` to pin the revision"
+   },
+   "license": {
+    "name": "FLUX.2-dev Non-Commercial License",
+    "access": "gated download",
+    "commercial": "no",
+    "gated": true
+   },
+   "runtime": [
+    "diffusers",
+    "ComfyUI"
+   ],
+   "precision": "bf16; fp8; GGUF",
+   "weights_gb": null,
+   "memory": {
+    "gpu_resident_gb": 48,
+    "gpu_offload_gb": 24,
+    "cpu_ram_gb": null,
+    "documented": "as FLUX.2 [dev]",
+    "basis": "estimated"
+   },
+   "inputs": [
+    "text",
+    "1+ reference images"
+   ],
+   "outputs": [
+    "image"
+   ],
+   "benchmarks": [],
+   "unsupported_reason": "no adapter yet; gated, non-commercial",
+   "sources": [
+    "https://andrew.ooo/answers/best-open-weight-image-generation-models-2026-ranked/"
+   ]
+  },
+  {
+   "id": "flux.1-fill-dev",
+   "name": "FLUX.1 Fill [dev]",
+   "capability": "image-to-image",
+   "subtasks": [
+    "inpainting"
+   ],
+   "availability": "weights",
+   "adapter": null,
+   "rank": 4,
+   "release": {
+    "hf_repo": "black-forest-labs/FLUX.1-Fill-dev",
+    "revision": null,
+    "pinned_revision": null,
+    "date": "2024-11",
+    "url": "https://huggingface.co/black-forest-labs/FLUX.1-Fill-dev",
+    "revision_status": "unverified: secondary source; Hugging Face was not reachable when this entry was written, run `ai-media catalog refresh` to pin the revision"
+   },
+   "license": {
+    "name": "FLUX.1-dev Non-Commercial License",
+    "access": "gated download",
+    "commercial": "no",
+    "gated": true
+   },
+   "runtime": [
+    "diffusers FluxFillPipeline",
+    "ComfyUI"
+   ],
+   "precision": "bf16; fp8",
+   "weights_gb": 24,
+   "memory": {
+    "gpu_resident_gb": 24,
+    "gpu_offload_gb": 12,
+    "cpu_ram_gb": null,
+    "documented": "12B transformer",
+    "basis": "estimated"
+   },
+   "inputs": [
+    "text",
+    "image",
+    "mask"
+   ],
+   "outputs": [
+    "image"
+   ],
+   "benchmarks": [],
+   "unsupported_reason": "no adapter yet; the only true mask-inpainting entry here",
+   "notes": "Mask-based inpainting/outpainting. Listed because neither Qwen nor LLaDA is a mask inpainting model. Details from memory of the 2024 release; verify on the model card.",
+   "sources": [
+    "https://huggingface.co/black-forest-labs/FLUX.1-Fill-dev"
+   ]
+  },
+  {
+   "id": "hunyuanimage-3.0",
+   "name": "HunyuanImage 3.0",
+   "capability": "text-to-image",
+   "subtasks": [
+    "generation"
+   ],
+   "availability": "weights",
+   "adapter": null,
+   "rank": 6,
+   "release": {
+    "hf_repo": "tencent/HunyuanImage-3.0",
+    "revision": null,
+    "pinned_revision": null,
+    "date": "2025-09",
+    "url": "https://huggingface.co/tencent/HunyuanImage-3.0",
+    "revision_status": "unverified: secondary source; Hugging Face was not reachable when this entry was written, run `ai-media catalog refresh` to pin the revision"
+   },
+   "license": {
+    "name": "Tencent Hunyuan Community License (reported)",
+    "access": "open download",
+    "commercial": null,
+    "gated": false
+   },
+   "runtime": [
+    "transformers"
+   ],
+   "precision": "bf16",
+   "weights_gb": null,
+   "memory": {
+    "gpu_resident_gb": 80,
+    "gpu_offload_gb": 40,
+    "cpu_ram_gb": null,
+    "documented": "80B parameters; guides list 40 GB+",
+    "basis": "estimated from secondary sources"
+   },
+   "inputs": [
+    "text"
+   ],
+   "outputs": [
+    "image"
+   ],
+   "benchmarks": [],
+   "unsupported_reason": "does not fit a 24 GB card",
+   "sources": [
+    "https://thundercompute.com/blog/best-open-source-image-generation-models"
+   ]
+  },
+  {
+   "id": "trellis.2-4b",
+   "name": "TRELLIS.2-4B",
+   "capability": "3d",
+   "subtasks": [
+    "image-to-3d"
+   ],
+   "availability": "weights",
+   "adapter": "3dai",
+   "rank": 1,
+   "release": {
+    "hf_repo": "microsoft/TRELLIS.2-4B",
+    "revision": null,
+    "pinned_revision": null,
+    "date": "2025-12",
+    "url": "https://github.com/microsoft/TRELLIS.2",
+    "revision_status": "unverified: secondary source; Hugging Face was not reachable when this entry was written, run `ai-media catalog refresh` to pin the revision"
+   },
+   "license": {
+    "name": "MIT (reported)",
+    "access": "open download",
+    "commercial": "yes (reported)",
+    "gated": false
+   },
+   "runtime": [
+    "upstream TRELLIS.2 env (torch, xformers, cumesh, flex_gemm, nvdiffrast, o_voxel)"
+   ],
+   "precision": "fp16",
+   "weights_gb": null,
+   "memory": {
+    "gpu_resident_gb": 24,
+    "gpu_offload_gb": 16,
+    "cpu_ram_gb": null,
+    "documented": "third-party estimate 16-24 GB; no official table found",
+    "basis": "estimated from secondary sources"
+   },
+   "inputs": [
+    "single image"
+   ],
+   "outputs": [
+    "GLB mesh (export not confirmed from a primary source)",
+    "PBR textures: base colour, roughness, metallic, opacity",
+    "up to 1536^3 voxel resolution"
+   ],
+   "benchmarks": [],
+   "notes": "4B image-to-3D. Text-to-3D is done by chaining a text-to-image model into it. In ai-media-cli 0.1 the 3dai stages after reconstruction are scaffolding (STATUS.md).",
+   "sources": [
+    "https://microsoft.github.io/TRELLIS.2",
+    "https://www.3daistudio.com/blog/trellis-2-vs-hunyuan-3d-differences-explained",
+    "https://www.codesota.com/news/trellis-2-3d-generation"
+   ]
+  },
+  {
+   "id": "hunyuan3d-2.1",
+   "name": "Hunyuan3D 2.1",
+   "capability": "3d",
+   "subtasks": [
+    "image-to-3d",
+    "text-to-3d"
+   ],
+   "availability": "weights",
+   "adapter": null,
+   "rank": 2,
+   "release": {
+    "hf_repo": "tencent/Hunyuan3D-2.1",
+    "revision": null,
+    "pinned_revision": null,
+    "date": "2025-06",
+    "url": "https://github.com/Tencent-Hunyuan/Hunyuan3D-2.1",
+    "revision_status": "unverified: secondary source; Hugging Face was not reachable when this entry was written, run `ai-media catalog refresh` to pin the revision"
+   },
+   "license": {
+    "name": "Tencent Hunyuan 3D 2.1 Community License",
+    "access": "open download",
+    "commercial": "conditional",
+    "gated": false,
+    "note": "Sources disagree on commercial terms and the licence has territory limits; read the LICENSE file."
+   },
+   "runtime": [
+    "upstream repo (torch)",
+    "ComfyUI"
+   ],
+   "precision": "fp16",
+   "weights_gb": 22,
+   "memory": {
+    "gpu_resident_gb": 29,
+    "gpu_offload_gb": 16,
+    "cpu_ram_gb": null,
+    "documented": "shape model ~14 GB + paint model ~8 GB on disk; guides give ~16 GB for the full pipeline, others 24 GB",
+    "basis": "estimated; sources conflict"
+   },
+   "inputs": [
+    "image",
+    "multi-view images",
+    "text (via its own text-to-image stage)"
+   ],
+   "outputs": [
+    "GLB / OBJ / FBX (secondary sources)",
+    "PBR: diffuse, metallic, roughness, normal"
+   ],
+   "benchmarks": [],
+   "unsupported_reason": "no adapter yet; candidate if PBR texture quality matters more than geometry resolution",
+   "notes": "Two stages: Hunyuan3D-DiT (shape, 3.3B) then Hunyuan3D-Paint (PBR texture, 2B). First fully open PBR pipeline with training code.",
+   "sources": [
+    "https://github.com/Tencent-Hunyuan/Hunyuan3D-2.1",
+    "https://trellis2.app/hunyuan-3d",
+    "https://www.3daistudio.com/blog/trellis-2-vs-hunyuan-3d-differences-explained"
+   ]
+  },
+  {
+   "id": "hunyuan3d-3.x",
+   "name": "Hunyuan3D 3.0 / 3.5",
+   "capability": "3d",
+   "subtasks": [
+    "image-to-3d",
+    "text-to-3d"
+   ],
+   "availability": "announced; open weights unconfirmed",
+   "adapter": null,
+   "rank": 9,
+   "release": {
+    "hf_repo": null,
+    "revision": null,
+    "pinned_revision": null,
+    "date": "2026",
+    "url": "https://github.com/Tencent-Hunyuan",
+    "revision_status": "no weights release found"
+   },
+   "license": {
+    "name": "n/a",
+    "access": "hosted service",
+    "commercial": null,
+    "gated": false
+   },
+   "runtime": [],
+   "precision": null,
+   "weights_gb": null,
+   "memory": {},
+   "inputs": [
+    "image",
+    "text"
+   ],
+   "outputs": [
+    "mesh",
+    "PBR up to 8K (vendor claim)"
+   ],
+   "benchmarks": [],
+   "notes": "Reported 3.6B voxel backbone at 1536^3; a guide from April 2026 says the newer line was not open-sourced. Research catalog only.",
+   "sources": [
+    "https://aiwiki.ai/wiki/hunyuan_3d",
+    "https://codersera.com/blog/set-up-hunyuan3d-2-on-windows-a-step-by-step-guide/amp/"
+   ]
+  },
+  {
+   "id": "scail-2-14b",
+   "name": "SCAIL-2 (14B)",
+   "capability": "video-edit",
+   "subtasks": [
+    "motion-transfer",
+    "video-editing"
+   ],
+   "availability": "weights",
+   "adapter": "editvideo",
+   "rank": 1,
+   "release": {
+    "hf_repo": "zai-org/SCAIL-2",
+    "revision": null,
+    "pinned_revision": null,
+    "date": "2026-06-09",
+    "url": "https://github.com/zai-org/SCAIL-2",
+    "revision_status": "unverified: secondary source; Hugging Face was not reachable when this entry was written, run `ai-media catalog refresh` to pin the revision"
+   },
+   "license": {
+    "name": "unverified: Apache-2.0 or MIT",
+    "access": "open download",
+    "commercial": null,
+    "gated": false,
+    "note": "One source says Apache-2.0, a repackaging says the upstream card declares MIT."
+   },
+   "runtime": [
+    "upstream wan branch (generate.py) via editvideo",
+    "sat branch",
+    "ComfyUI (GGUF)"
+   ],
+   "precision": "bf16",
+   "weights_gb": 82,
+   "memory": {
+    "gpu_resident_gb": 80,
+    "gpu_offload_gb": 24,
+    "cpu_ram_gb": null,
+    "documented": "no official figure; this repo runs it on 24 GB with --offload-model and T5 on CPU; an MLX port reports a 70-76 GB footprint",
+    "basis": "estimated; offload mode recorded in this repo's editvideo docs"
+   },
+   "inputs": [
+    "reference image",
+    "driving video",
+    "optional mask video",
+    "text"
+   ],
+   "outputs": [
+    "MP4"
+   ],
+   "benchmarks": [
+    {
+     "metric": "authors' claim",
+     "value": "outperforms prior methods across character animation tasks",
+     "settings": "paper evaluation",
+     "source": "https://arxiv.org/html/2606.10804v2",
+     "date": "2026-06"
+    }
+   ],
+   "notes": "Skeleton-free, end-to-end in-context conditioning; multi-character and non-human characters. Motion transfer by default, character replacement with replace=true. The existing editvideo workflow matches upstream's wan-branch conversion path.",
+   "sources": [
+    "https://github.com/zai-org/SCAIL-2",
+    "https://huggingface.co/zai-org/SCAIL-2",
+    "https://arxiv.org/html/2606.10804v2",
+    "https://studio.aifilms.ai/blog/scail-2-character-animation-without-skeleton"
+   ]
+  },
+  {
+   "id": "scail-2-gguf",
+   "name": "SCAIL-2 GGUF (community quantization)",
+   "capability": "video-edit",
+   "subtasks": [
+    "motion-transfer",
+    "video-editing"
+   ],
+   "availability": "weights",
+   "adapter": null,
+   "rank": 2,
+   "release": {
+    "hf_repo": "Abiray/SCAIL-2-GGUF",
+    "revision": null,
+    "pinned_revision": null,
+    "date": "2026",
+    "url": "https://huggingface.co/Abiray/SCAIL-2-GGUF",
+    "revision_status": "unverified: secondary source; Hugging Face was not reachable when this entry was written, run `ai-media catalog refresh` to pin the revision"
+   },
+   "license": {
+    "name": "inherits SCAIL-2 (unverified)",
+    "access": "open download",
+    "commercial": null,
+    "gated": false,
+    "note": "Community conversion; provenance is the uploader, not Z.ai."
+   },
+   "runtime": [
+    "ComfyUI GGUF loader"
+   ],
+   "precision": "GGUF Q4-Q8",
+   "weights_gb": null,
+   "memory": {
+    "gpu_resident_gb": null,
+    "gpu_offload_gb": null,
+    "cpu_ram_gb": null,
+    "documented": "claimed to run the DiT at a fraction of fp16/fp8 VRAM; no figures",
+    "basis": "unknown"
+   },
+   "inputs": [
+    "reference image",
+    "driving video"
+   ],
+   "outputs": [
+    "MP4"
+   ],
+   "benchmarks": [],
+   "unsupported_reason": "needs a ComfyUI runtime that editvideo does not drive; the candidate for lower VRAM and less offload time",
+   "notes": "The release that could materially reduce resource use versus the 82 GB bf16 path. Quality loss versus bf16 is not documented; A/B on one clip before adopting.",
+   "sources": [
+    "https://huggingface.co/Abiray/SCAIL-2-GGUF",
+    "https://huggingface.co/realrebelai/SCAIL-2_GGUF"
+   ]
+  },
+  {
+   "id": "wan2.2-animate-14b",
+   "name": "Wan2.2-Animate-14B",
+   "capability": "video-edit",
+   "subtasks": [
+    "motion-transfer",
+    "video-editing"
+   ],
+   "availability": "weights",
+   "adapter": null,
+   "rank": 3,
+   "release": {
+    "hf_repo": "Wan-AI/Wan2.2-Animate-14B",
+    "revision": null,
+    "pinned_revision": null,
+    "date": "2025-09-19",
+    "url": "https://huggingface.co/Wan-AI/Wan2.2-Animate-14B",
+    "revision_status": "unverified: secondary source; Hugging Face was not reachable when this entry was written, run `ai-media catalog refresh` to pin the revision"
+   },
+   "license": {
+    "name": "Apache-2.0 (reported)",
+    "access": "open download",
+    "commercial": "yes (reported)",
+    "gated": false
+   },
+   "runtime": [
+    "upstream Wan2.2 repo",
+    "ComfyUI",
+    "GGUF (QuantStack)"
+   ],
+   "precision": "fp16; fp8; GGUF",
+   "weights_gb": 72.4,
+   "memory": {
+    "gpu_resident_gb": 28,
+    "gpu_offload_gb": 16,
+    "cpu_ram_gb": null,
+    "documented": "guides: 28 GB fp16 checkpoint, 8-24 GB quantized",
+    "basis": "estimated; sources vary"
+   },
+   "inputs": [
+    "character image",
+    "driving video"
+   ],
+   "outputs": [
+    "MP4"
+   ],
+   "benchmarks": [],
+   "unsupported_reason": "no adapter; SCAIL-2 builds on the same Wan base and is the model already wired in",
+   "notes": "Animation and replacement modes with expression replication. A guide warns the stock ComfyUI GGUF loader can silently ignore the driving video.",
+   "sources": [
+    "https://huggingface.co/Wan-AI/Wan2.2-Animate-14B/discussions/4",
+    "https://huggingface.co/QuantStack/Wan2.2-Animate-14B-GGUF",
+    "https://codesota.com/news/wan-2-2-animate-video-generation"
+   ]
+  },
+  {
+   "id": "wan2.2-ti2v-5b",
+   "name": "Wan2.2 TI2V-5B",
+   "capability": "video-edit",
+   "subtasks": [
+    "video-generation"
+   ],
+   "availability": "weights",
+   "adapter": null,
+   "rank": 4,
+   "release": {
+    "hf_repo": "Wan-AI/Wan2.2-TI2V-5B",
+    "revision": null,
+    "pinned_revision": null,
+    "date": "2025-07",
+    "url": "https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B",
+    "revision_status": "unverified: secondary source; Hugging Face was not reachable when this entry was written, run `ai-media catalog refresh` to pin the revision"
+   },
+   "license": {
+    "name": "Apache-2.0 (reported)",
+    "access": "open download",
+    "commercial": "yes (reported)",
+    "gated": false
+   },
+   "runtime": [
+    "upstream Wan2.2 repo",
+    "diffusers",
+    "ComfyUI"
+   ],
+   "precision": "fp16",
+   "weights_gb": null,
+   "memory": {
+    "gpu_resident_gb": 24,
+    "gpu_offload_gb": 8,
+    "cpu_ram_gb": null,
+    "documented": "designed for a single 24 GB consumer GPU at 720p",
+    "basis": "estimated from the release notes as remembered"
+   },
+   "inputs": [
+    "text",
+    "optional first image"
+   ],
+   "outputs": [
+    "MP4 720p 24 fps"
+   ],
+   "benchmarks": [],
+   "unsupported_reason": "no adapter; video generation is outside editvideo's scope",
+   "notes": "Text/image-to-video generation, listed to keep generation separate from editing and motion transfer.",
+   "sources": [
+    "https://computingforgeeks.com/run-wan-video-generation-locally/",
+    "https://www.thundercompute.com/blog/wan-2-2-comfyui-ai-video-model"
+   ]
+  },
+  {
+   "id": "wan2.5-plus",
+   "name": "Wan 2.5 / 2.6 / 2.7",
+   "capability": "video-edit",
+   "subtasks": [
+    "video-generation",
+    "video-editing"
+   ],
+   "availability": "hosted API only; no weights",
+   "adapter": null,
+   "rank": 9,
+   "release": {
+    "hf_repo": null,
+    "revision": null,
+    "pinned_revision": null,
+    "date": "2026",
+    "url": "https://www.alibabacloud.com/",
+    "revision_status": "no weights published"
+   },
+   "license": {
+    "name": "n/a",
+    "access": "Alibaba Cloud API",
+    "commercial": null,
+    "gated": false
+   },
+   "runtime": [],
+   "precision": null,
+   "weights_gb": null,
+   "memory": {},
+   "inputs": [
+    "text",
+    "image",
+    "video"
+   ],
+   "outputs": [
+    "video"
+   ],
+   "benchmarks": [],
+   "notes": "Open weights stop at Wan 2.2. Using these would send prompts and footage to a hosted service.",
+   "sources": [
+    "https://dev.to/jovan_chan_9500711396d4e6/wan-21-22-and-27-for-local-ai-video-generation-which-gpu-can-actually-run-it-2026-guide-12ka"
+   ]
+  },
+  {
+   "id": "qwen3.8-27b",
+   "name": "Qwen3.8-27B",
+   "capability": "llm",
+   "subtasks": [
+    "chat",
+    "structured-output",
+    "tool-calling"
+   ],
+   "availability": "weights",
+   "adapter": "llm",
+   "llm_match": [
+    "*qwen3.8*27b*",
+    "*qwen3.8:27b*"
+   ],
+   "inputs": [
+    "text"
+   ],
+   "outputs": [
+    "text"
+   ],
+   "rank": 1,
+   "llm_exclude": [
+    "*abliterat*",
+    "*heretic*",
+    "*obliterated*"
+   ],
+   "release": {
+    "hf_repo": "Qwen/Qwen3.8-27B",
+    "revision": null,
+    "pinned_revision": null,
+    "date": "2026-08-14",
+    "url": "https://huggingface.co/Qwen/Qwen3.8-27B",
+    "revision_status": "unverified: secondary source; Hugging Face was not reachable when this entry was written, run `ai-media catalog refresh` to pin the revision",
+    "gguf": "unsloth UD-Q4_K_XL, 16.35 GiB (reported)"
+   },
+   "license": {
+    "name": "unverified: Apache-2.0 or OpenMDW-1.1",
+    "access": "open download",
+    "commercial": null,
+    "gated": false,
+    "note": "eWeek reports Apache-2.0; a 24 GB guide says OpenMDW-1.1. One source also disputes the 27B release date."
+   },
+   "runtime": [
+    "llama.cpp (llama-server --jinja)",
+    "Ollama"
+   ],
+   "precision": "GGUF Q4_K (UD-Q4_K_XL)",
+   "weights_gb": 17.6,
+   "memory": {
+    "gpu_resident_gb": 22,
+    "gpu_offload_gb": 12,
+    "cpu_ram_gb": 24,
+    "documented": "16.35 GiB file; guide: ~96K context fits 24 GB, 128K with a Q8 KV cache",
+    "basis": "estimated from a secondary source"
+   },
+   "benchmarks": [
+    {
+     "metric": "generation throughput",
+     "value": "~38 tok/s",
+     "settings": "RTX 4090, Q4, up to 64K context, fully on GPU",
+     "source": "https://llmrun.dev/use/tool-use?featured=0&vram=24",
+     "date": "2026"
+    }
+   ],
+   "install": "ollama pull qwen3.8:27b   (or serve the unsloth GGUF with llama-server -ngl 99 --jinja)",
+   "notes": "Dense 27.8B multimodal model; most often recommended for tool calling on 24 GB. Verify tool calling locally with `ai-media llm bench`.",
+   "sources": [
+    "https://www.eweek.com/news/alibaba-qwen3-8-27b-license-apac-china/",
+    "https://gigazine.net/gsc_news/en/20260817-qwen3-8-27b/",
+    "https://openclawdc.com/blog/best-local-llm-24gb-vram/",
+    "https://insiderllm.com/guides/open-weights-you-cant-run/"
+   ]
+  },
+  {
+   "id": "qwen3.6-27b",
+   "name": "Qwen3.6-27B",
+   "capability": "llm",
+   "subtasks": [
+    "chat",
+    "structured-output",
+    "tool-calling"
+   ],
+   "availability": "weights",
+   "adapter": "llm",
+   "llm_match": [
+    "*qwen3.6*27b*",
+    "*qwen3.6:27b*"
+   ],
+   "inputs": [
+    "text"
+   ],
+   "outputs": [
+    "text"
+   ],
+   "rank": 2,
+   "llm_exclude": [
+    "*abliterat*",
+    "*heretic*"
+   ],
+   "release": {
+    "hf_repo": "Qwen/Qwen3.6-27B",
+    "revision": null,
+    "pinned_revision": null,
+    "date": "2026-04-22",
+    "url": "https://huggingface.co/Qwen/Qwen3.6-27B",
+    "revision_status": "unverified: secondary source; Hugging Face was not reachable when this entry was written, run `ai-media catalog refresh` to pin the revision",
+    "gguf": "unsloth GGUF at release"
+   },
+   "license": {
+    "name": "Apache-2.0 (reported)",
+    "access": "open download",
+    "commercial": "yes (reported)",
+    "gated": false
+   },
+   "runtime": [
+    "llama.cpp",
+    "Ollama"
+   ],
+   "precision": "GGUF Q4_K_M",
+   "weights_gb": 17,
+   "memory": {
+    "gpu_resident_gb": 22,
+    "gpu_offload_gb": 12,
+    "cpu_ram_gb": 24,
+    "documented": "same class as Qwen3.8-27B",
+    "basis": "estimated"
+   },
+   "benchmarks": [],
+   "install": "ollama pull qwen3.6:27b",
+   "notes": "Previous dense flagship; the conservative choice if the 3.8 licence terms matter to you.",
+   "sources": [
+    "https://n1n-blog.pages.dev/blog/qwen-3-6-27b-gguf-llama-cpp-local-multimodal-2026-04-23",
+    "https://insiderllm.com/guides/qwen-3-5-local-ai-guide/"
+   ]
+  },
+  {
+   "id": "qwen3.5-35b-a3b",
+   "name": "Qwen3.5-35B-A3B (MoE)",
+   "capability": "llm",
+   "subtasks": [
+    "chat",
+    "structured-output",
+    "tool-calling"
+   ],
+   "availability": "weights",
+   "adapter": "llm",
+   "llm_match": [
+    "*qwen3.5*35b*"
+   ],
+   "inputs": [
+    "text"
+   ],
+   "outputs": [
+    "text"
+   ],
+   "rank": 5,
+   "llm_exclude": [
+    "*abliterat*"
+   ],
+   "release": {
+    "hf_repo": "Qwen/Qwen3.5-35B-A3B",
+    "revision": null,
+    "pinned_revision": null,
+    "date": "2026-02-17",
+    "url": "https://huggingface.co/Qwen/Qwen3.5-35B-A3B",
+    "revision_status": "unverified: secondary source; Hugging Face was not reachable when this entry was written, run `ai-media catalog refresh` to pin the revision"
+   },
+   "license": {
+    "name": "Apache-2.0 (reported)",
+    "access": "open download",
+    "commercial": "yes (reported)",
+    "gated": false
+   },
+   "runtime": [
+    "llama.cpp",
+    "Ollama"
+   ],
+   "precision": "GGUF Q4_K_M",
+   "weights_gb": 21,
+   "memory": {
+    "gpu_resident_gb": 24,
+    "gpu_offload_gb": 10,
+    "cpu_ram_gb": 28,
+    "documented": "MoE, 3B active parameters: fast even with partial offload",
+    "basis": "estimated"
+   },
+   "benchmarks": [],
+   "install": "ollama pull qwen3.5:35b-a3b",
+   "sources": [
+    "https://dodistyo.github.io/posts/qwen-3.5-medium-open-weights",
+    "https://insiderllm.com/guides/qwen-3-5-local-ai-guide/"
+   ]
+  },
+  {
+   "id": "gemma-4-26b-a4b",
+   "name": "Gemma 4 26B A4B (MoE)",
+   "capability": "llm",
+   "subtasks": [
+    "chat",
+    "structured-output",
+    "tool-calling"
+   ],
+   "availability": "weights",
+   "adapter": "llm",
+   "llm_match": [
+    "*gemma4*26b*",
+    "*gemma-4*26b*",
+    "*gemma4:26b*"
+   ],
+   "inputs": [
+    "text"
+   ],
+   "outputs": [
+    "text"
+   ],
+   "rank": 3,
+   "llm_exclude": [
+    "*abliter*"
+   ],
+   "release": {
+    "hf_repo": "google/gemma-4-26b-a4b-it",
+    "revision": null,
+    "pinned_revision": null,
+    "date": "2026",
+    "url": "https://huggingface.co/google/gemma-4-26b-a4b-it",
+    "revision_status": "unverified: secondary source; Hugging Face was not reachable when this entry was written, run `ai-media catalog refresh` to pin the revision"
+   },
+   "license": {
+    "name": "Gemma Terms of Use",
+    "access": "accept terms on the model page",
+    "commercial": "yes, with use restrictions",
+    "gated": true
+   },
+   "runtime": [
+    "llama.cpp",
+    "Ollama"
+   ],
+   "precision": "GGUF Q4_K_M",
+   "weights_gb": 17,
+   "memory": {
+    "gpu_resident_gb": 22,
+    "gpu_offload_gb": 10,
+    "cpu_ram_gb": 24,
+    "documented": "benchmark: fully on GPU from 8K to 64K context on 24 GB with <15% decode slowdown",
+    "basis": "estimated from a secondary benchmark"
+   },
+   "benchmarks": [
+    {
+     "metric": "generation throughput",
+     "value": "42.6 tok/s",
+     "settings": "llama.cpp, 32K context, 24 GB GPU, coding workload",
+     "source": "https://toolhalla.ai/blog/best-local-llms-24gb-gpu-2026",
+     "date": "2026"
+    }
+   ],
+   "install": "ollama pull gemma4:26b",
+   "notes": "Best documented long-context stability on 24 GB. The 31B variant struggles at long context on this card.",
+   "sources": [
+    "https://toolhalla.ai/blog/best-local-llms-24gb-gpu-2026",
+    "https://www.buildfastwithai.com/blogs/24gb-vram-ai-models-2026"
+   ]
+  },
+  {
+   "id": "gpt-oss-20b",
+   "name": "gpt-oss-20b",
+   "capability": "llm",
+   "subtasks": [
+    "chat",
+    "structured-output",
+    "tool-calling"
+   ],
+   "availability": "weights",
+   "adapter": "llm",
+   "llm_match": [
+    "*gpt-oss*20b*"
+   ],
+   "inputs": [
+    "text"
+   ],
+   "outputs": [
+    "text"
+   ],
+   "rank": 4,
+   "release": {
+    "hf_repo": "openai/gpt-oss-20b",
+    "revision": null,
+    "pinned_revision": null,
+    "date": "2025-08",
+    "url": "https://huggingface.co/openai/gpt-oss-20b",
+    "revision_status": "unverified: secondary source; Hugging Face was not reachable when this entry was written, run `ai-media catalog refresh` to pin the revision"
+   },
+   "license": {
+    "name": "Apache-2.0",
+    "access": "open download",
+    "commercial": "yes",
+    "gated": false
+   },
+   "runtime": [
+    "llama.cpp",
+    "Ollama"
+   ],
+   "precision": "GGUF / MXFP4",
+   "weights_gb": 12.8,
+   "memory": {
+    "gpu_resident_gb": 15,
+    "gpu_offload_gb": 8,
+    "cpu_ram_gb": 16,
+    "documented": "weights plus the full 128K window: 14.3 GiB (guide)",
+    "basis": "estimated from a secondary source"
+   },
+   "benchmarks": [
+    {
+     "metric": "generation throughput",
+     "value": "161.77 tok/s",
+     "settings": "RTX 3090, community-reported",
+     "source": "https://bestllmfor.com/best/vram-24gb/",
+     "date": "2026"
+    }
+   ],
+   "install": "ollama pull gpt-oss:20b",
+   "notes": "Speed and headroom pick: leaves ~9 GB of a 24 GB card free for a media model's text encoder. No successor since August 2025.",
+   "sources": [
+    "https://bestllmfor.com/best/vram-24gb/",
+    "https://localllm.in/blog/best-local-llms-24gb-vram"
+   ]
+  },
+  {
+   "id": "devstral-small-2",
+   "name": "Devstral Small 2 (24B)",
+   "capability": "llm",
+   "subtasks": [
+    "chat",
+    "structured-output",
+    "tool-calling"
+   ],
+   "availability": "weights",
+   "adapter": "llm",
+   "llm_match": [
+    "*devstral*small*2*",
+    "*devstral-small-2*"
+   ],
+   "inputs": [
+    "text"
+   ],
+   "outputs": [
+    "text"
+   ],
+   "rank": 6,
+   "release": {
+    "hf_repo": "mistralai/Devstral-Small-2",
+    "revision": null,
+    "pinned_revision": null,
+    "date": "2026",
+    "url": "https://huggingface.co/mistralai/Devstral-Small-2",
+    "revision_status": "unverified: secondary source; Hugging Face was not reachable when this entry was written, run `ai-media catalog refresh` to pin the revision"
+   },
+   "license": {
+    "name": "Apache-2.0 (reported)",
+    "access": "open download",
+    "commercial": "yes (reported)",
+    "gated": false
+   },
+   "runtime": [
+    "llama.cpp",
+    "Ollama"
+   ],
+   "precision": "GGUF Q4_K_M",
+   "weights_gb": 15,
+   "memory": {
+    "gpu_resident_gb": 19,
+    "gpu_offload_gb": 10,
+    "cpu_ram_gb": 20,
+    "documented": "15 GB at Q4_K_M",
+    "basis": "estimated from a secondary source"
+   },
+   "benchmarks": [],
+   "install": "ollama pull devstral-small-2",
+   "notes": "Coding and tool-use tuned; guides prefer it to Mistral Small 3.2 for agents.",
+   "sources": [
+    "https://llmrun.dev/use/tool-use?featured=0&vram=24"
+   ]
+  },
+  {
+   "id": "huihui-qwen3.5-27b-abliterated",
+   "name": "Huihui Qwen3.5-27B abliterated",
+   "capability": "llm",
+   "subtasks": [
+    "chat",
+    "structured-output",
+    "tool-calling"
+   ],
+   "availability": "weights",
+   "adapter": "llm",
+   "llm_match": [
+    "*huihui*qwen3.5*27b*abliterat*"
+   ],
+   "inputs": [
+    "text"
+   ],
+   "outputs": [
+    "text"
+   ],
+   "rank": 7,
+   "release": {
+    "hf_repo": "huihui-ai/Huihui-Qwen3.5-27B-abliterated",
+    "revision": null,
+    "pinned_revision": null,
+    "date": "2026",
+    "url": "https://huggingface.co/huihui-ai/Huihui-Qwen3.5-27B-abliterated",
+    "revision_status": "unverified: secondary source; Hugging Face was not reachable when this entry was written, run `ai-media catalog refresh` to pin the revision",
+    "base_model": "Qwen/Qwen3.5-27B",
+    "method": "manual refusal-direction ablation"
+   },
+   "license": {
+    "name": "inherits base (Apache-2.0 reported)",
+    "access": "open download",
+    "commercial": null,
+    "gated": false,
+    "note": "Community derivative. Provenance: huihui-ai, an established abliteration publisher; not affiliated with Alibaba."
+   },
+   "runtime": [
+    "llama.cpp",
+    "Ollama"
+   ],
+   "precision": "GGUF Q4_K_M (publisher builds)",
+   "weights_gb": 17,
+   "memory": {
+    "gpu_resident_gb": 22,
+    "gpu_offload_gb": 12,
+    "cpu_ram_gb": 24,
+    "documented": "as the base model",
+    "basis": "estimated"
+   },
+   "benchmarks": [
+    {
+     "metric": "MMLU change vs base",
+     "value": "-0.66 points",
+     "settings": "single-author evaluation of this exact variant",
+     "source": "https://www.lesswrong.com/posts/ipAXsLjkyqC6s7Cin/what-does-abliteration-actually-cost",
+     "date": "2026"
+    },
+    {
+     "metric": "TruthfulQA change vs base",
+     "value": "-5 to -7 points",
+     "settings": "same evaluation",
+     "source": "https://www.lesswrong.com/posts/ipAXsLjkyqC6s7Cin/what-does-abliteration-actually-cost",
+     "date": "2026"
+    }
+   ],
+   "install": "pull the publisher's GGUF and serve it with llama-server or `ollama create`",
+   "notes": "The only abliterated Qwen variant here with a measured regression: small on knowledge, larger on truthfulness. Tool-calling and structured-output regressions are not measured anywhere I found; run `ai-media llm bench` against the base.",
+   "sources": [
+    "https://huggingface.co/huihui-ai/Huihui-Qwen3.5-27B-abliterated",
+    "https://www.lesswrong.com/posts/ipAXsLjkyqC6s7Cin/what-does-abliteration-actually-cost",
+    "https://www.lesswrong.com/posts/7Ggt9adLgFAxWMzZP/i-bet-abliteration-s-cost-was-sloppy-implementation-i-was"
+   ]
+  },
+  {
+   "id": "huihui-qwen3.6-27b-abliterated",
+   "name": "Huihui Qwen3.6-27B abliterated (third-party GGUF)",
+   "capability": "llm",
+   "subtasks": [
+    "chat",
+    "structured-output",
+    "tool-calling"
+   ],
+   "availability": "weights",
+   "adapter": "llm",
+   "llm_match": [
+    "*huihui*qwen3.6*27b*abliterat*"
+   ],
+   "inputs": [
+    "text"
+   ],
+   "outputs": [
+    "text"
+   ],
+   "rank": 8,
+   "release": {
+    "hf_repo": "lhca521/Huihui-Qwen3.6-27B-abliterated-GGUF",
+    "revision": null,
+    "pinned_revision": null,
+    "date": "2026",
+    "url": "https://huggingface.co/lhca521/Huihui-Qwen3.6-27B-abliterated-GGUF",
+    "revision_status": "unverified: secondary source; Hugging Face was not reachable when this entry was written, run `ai-media catalog refresh` to pin the revision",
+    "base_model": "Qwen/Qwen3.6-27B",
+    "method": "manual refusal-direction ablation (huihui-ai), GGUF by a third party"
+   },
+   "license": {
+    "name": "inherits base (Apache-2.0 reported)",
+    "access": "open download",
+    "commercial": null,
+    "gated": false,
+    "note": "Two hops from the base model: huihui-ai's edit, then a third-party quantization. Prefer the publisher's own files if they exist."
+   },
+   "runtime": [
+    "llama.cpp",
+    "Ollama"
+   ],
+   "precision": "GGUF (quant levels per repo)",
+   "weights_gb": 17,
+   "memory": {
+    "gpu_resident_gb": 22,
+    "gpu_offload_gb": 12,
+    "cpu_ram_gb": 24,
+    "documented": "as the base model",
+    "basis": "estimated"
+   },
+   "benchmarks": [],
+   "install": "download one GGUF file from the repo and serve it with llama-server",
+   "notes": "No measured quality regression for this version. Treat the Qwen3.5 numbers as indicative only.",
+   "sources": [
+    "https://huggingface.co/lhca521/Huihui-Qwen3.6-27B-abliterated-GGUF"
+   ]
+  },
+  {
+   "id": "qwen3.8-27b-heretic",
+   "name": "Qwen3.8-27B Heretic abliterated (community)",
+   "capability": "llm",
+   "subtasks": [
+    "chat",
+    "structured-output",
+    "tool-calling"
+   ],
+   "availability": "weights",
+   "adapter": "llm",
+   "llm_match": [
+    "*qwen3.8*27b*heretic*",
+    "*qwen3.8*27b*obliterated*"
+   ],
+   "inputs": [
+    "text"
+   ],
+   "outputs": [
+    "text"
+   ],
+   "rank": 9,
+   "release": {
+    "hf_repo": null,
+    "revision": null,
+    "pinned_revision": null,
+    "date": "2026",
+    "url": "https://interfaze.ai/models/0bserverxqwen38-27b-heretic-abliterated-uncensored-gguf",
+    "revision_status": "unverified: uploader and exact repo id not confirmed from Hugging Face",
+    "base_model": "Qwen/Qwen3.8-27B",
+    "method": "Heretic (automated ablation search)"
+   },
+   "license": {
+    "name": "inherits base (unverified)",
+    "access": "open download",
+    "commercial": null,
+    "gated": false,
+    "note": "Provenance not established: individual uploaders, several look-alike repos ('OBLITERATED'). Not recommended until the uploader and file hashes are checked."
+   },
+   "runtime": [
+    "llama.cpp"
+   ],
+   "precision": "GGUF",
+   "weights_gb": 17,
+   "memory": {
+    "gpu_resident_gb": 22,
+    "gpu_offload_gb": 12,
+    "cpu_ram_gb": 24,
+    "documented": "as the base model",
+    "basis": "estimated"
+   },
+   "benchmarks": [
+    {
+     "metric": "claim",
+     "value": "Heretic causes about a third of the damage of the best manual abliteration",
+     "settings": "table in a secondary blog; original not verified",
+     "source": "https://pasqualepillitteri.it/en/news/12375/qwen-uncensored-abliterated-models-heretic",
+     "date": "2026"
+    }
+   ],
+   "install": "not recommended; see notes",
+   "notes": "Listed for completeness. No independent measurement of this exact file; the quality claim is second-hand.",
+   "sources": [
+    "https://interfaze.ai/models/0bserverxqwen38-27b-heretic-abliterated-uncensored-gguf",
+    "https://pasqualepillitteri.it/en/news/12375/qwen-uncensored-abliterated-models-heretic",
+    "https://forum.level1techs.com/t/why-your-local-llm-feels-dumber-than-it-is/253917/11"
+   ]
+  }
+ ]
+}

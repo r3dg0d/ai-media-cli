@@ -43,7 +43,7 @@ python3Packages.buildPythonApplication {
   '';
   # GPU / network acceptance tests are deselected by the pyproject markers.
 
-  pythonImportsCheck = [ "ai_media.music.cli" "ai_media.music.mcp.server" ];
+  pythonImportsCheck = [ "ai_media.music.cli" "ai_media.music.mcp.server" "ai_media.hub.cli" ];
 
   meta = {
     description = "Local-first AI media CLI suite with prompt2music music generation";

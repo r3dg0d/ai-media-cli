@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "ai-media-cli"
 version = "0.1.0"
-description = "Local-first AI media CLI suite: Qwen image, TRELLIS 3D, 3dai, editvideo, prompt2music"
+description = "Local-first AI media CLI suite: Qwen image, TRELLIS 3D, 3dai, editvideo, prompt2music, hub + MCP"
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"
@@ -66,6 +66,7 @@ prompt2music = "ai_media.music.cli:main"
 aimusic = "ai_media.music.cli:main_aimusic"
 prompt2music-mcp = "ai_media.music.mcp.server:main"
 aimusic-mcp = "ai_media.music.mcp.server:main_aimusic"
+ai-media-mcp = "ai_media.hub.mcp.server:main"
 
 [project.urls]
 Homepage = "https://github.com/r3dg0d/ai-media-cli"
@@ -98,6 +99,11 @@ src = ["src", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "W", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+# Long user-facing messages and catalog rows; wrapping them hurts more than it helps.
+"src/ai_media/hub/**" = ["E501"]
+"tests/hub/**" = ["E501"]
 
 [tool.mypy]
 python_version = "3.11"
