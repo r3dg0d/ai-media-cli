@@ -1,0 +1,13 @@
+{
+  "name": "AI Media Images",
+  "description": "Make a local PNG with a configured AI Media runner.",
+  "version": "1.0.0",
+  "icon": "image",
+  "category": "tools",
+  "main": "ImageWidget.qml",
+  "service": "ImageService.qml",
+  "iris": { "main": "ImageCard.qml", "slots": ["island.desktop"] },
+  "ii": { "main": "ImageCard.qml", "slots": ["sidebar.left", "sidebar.right"] },
+  "waffle": { "main": "ImageCard.qml" },
+  "defaultSize": { "width": 270, "height": 56 }
+}

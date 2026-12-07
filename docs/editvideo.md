@@ -89,8 +89,15 @@ Env vars: `AI_MEDIA_SCAIL_VENV`, `AI_MEDIA_SCAIL_REPO`, `AI_MEDIA_SCAIL_MODELS`.
 
 ### Output completion checks
 
-Generation must return success and leave a nonempty file at the requested output
-path before the job is marked completed. Missing or empty output records a failed
-generation stage and reports an error. Dry-run does not require an output file.
-This checks file presence and size; it does not validate the video codec, establish
-that an existing output was freshly replaced, or test GPU inference.
+Real generation requires `ffprobe` on PATH. Each run writes into a private
+staging directory next to the requested output. Before publication, the command
+must exit successfully and FFprobe must decode at least one video frame from a
+bounded sample. This is a smoke check, not validation of every frame or of model
+quality. Missing, invalid, or interrupted output is not published.
+
+Publishing is atomic and never overwrites an existing path, even if another
+process creates it during generation. The destination filesystem must support
+hard links. Choose a new output path if the original already exists.
+The CLI option `--replace` passes `--replace_flag` to the upstream model; it does not authorize
+overwriting a file. Dry-run only records the planned command, without requiring
+FFprobe or creating a video.

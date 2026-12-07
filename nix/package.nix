@@ -36,6 +36,15 @@ python3Packages.buildPythonApplication {
   # ffmpeg/ffprobe are runtime requirements of the audio toolkit.
   makeWrapperArgs = [ "--prefix" "PATH" ":" (lib.makeBinPath [ ffmpeg-headless ]) ];
 
+  # Ship the complete opt-in widget bundle as inert, immutable package data.
+  # The host shell and model backends are deliberately not dependencies.
+  postInstall = ''
+    widget="$out/share/ai-media-cli/widgets/ai-media"
+    install -d "$widget"
+    install -m 0644 widgets/quickshell/widget/*.qml \
+      widgets/quickshell/widget/qmldir widgets/quickshell/widget/widget.json "$widget/"
+  '';
+
   nativeCheckInputs = [ python3Packages.pytestCheckHook ffmpeg-headless bash ];
   preCheck = ''
     export HOME=$(mktemp -d)

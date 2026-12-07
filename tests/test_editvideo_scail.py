@@ -85,74 +85,146 @@ def test_cli_help():
     assert "smoke" in help_text
 
 
-@pytest.mark.parametrize("result", ["missing", "empty", "valid", "dry_run"])
-def test_runner_requires_output_before_completion(xdg_tmp, tmp_path, monkeypatch, result):
-    from ai_media.editvideo import runner
+@pytest.fixture
+def sample_video(tmp_path):
+    import shutil
+    import subprocess
+
+    ffmpeg = shutil.which("ffmpeg")
+    if not ffmpeg or not shutil.which("ffprobe"):
+        pytest.skip("requires ffmpeg and ffprobe")
+    video = tmp_path / "synthetic.mp4"
+    subprocess.run(
+        [ffmpeg, "-v", "error", "-f", "lavfi", "-i", "color=c=red:s=64x64:r=10",
+         "-t", "0.3", "-c:v", "mpeg4", str(video)],
+        check=True, timeout=20,
+    )
+    return video
+
+
+@pytest.mark.parametrize("result", ["missing", "empty", "invalid", "valid", "dry_run",
+                                    "preexisting", "symlink", "race", "failed", "interrupted", "no_ffprobe"])
+def test_runner_publishes_only_new_decodable_video(xdg_tmp, tmp_path, monkeypatch, sample_video, result):
+    import sys
+
+    from ai_media.editvideo import backend
     from ai_media.shared.jobs import Job, jobs_root
 
     source = tmp_path / "input.bin"
     source.write_bytes(b"fixture")
-    output = tmp_path / "generated.mp4"
-    monkeypatch.setattr(runner, "write_probe", lambda *args: None)
+    output = tmp_path / "requested" / "generated.mp4"
+    output.parent.mkdir()
+    if result == "preexisting":
+        output.write_bytes(sample_video.read_bytes())
+    elif result == "symlink":
+        output.symlink_to(tmp_path / "dangling.mp4")
 
-    def fake_generate(req):
-        if result == "empty":
-            req.save_file.write_bytes(b"")
-        elif result == "valid":
-            req.save_file.write_bytes(b"fake video bytes")
-        return {"returncode": 0, "dry_run": req.dry_run}
+    marker = tmp_path / "started"
+    script = tmp_path / "generate.py"
+    script.write_text("""
+import shutil
+import sys
+from pathlib import Path
 
-    monkeypatch.setattr(runner, "run_generate", fake_generate)
-    kwargs = dict(image=str(source), mask_image=str(source), pose=str(source),
+stage, target, fixture, marker = map(Path, sys.argv[1:5])
+mode = sys.argv[5]
+marker.touch()
+if mode == "empty":
+    stage.touch()
+if mode == "invalid":
+    stage.write_bytes(b"fake video bytes")
+if mode in {"valid", "race", "failed"}:
+    shutil.copyfile(fixture, stage)
+if mode == "race":
+    target.write_bytes(b"concurrent writer")
+if mode == "failed":
+    sys.exit(42)
+""", encoding="utf-8")
+
+    requests = []
+
+    def fake_argv(req):
+        requests.append(req)
+        return [sys.executable, str(script), str(req.save_file), str(output),
+                str(sample_video), str(marker), result]
+
+    monkeypatch.setattr(backend.paths, "scail_repo", lambda: tmp_path)
+    monkeypatch.setattr(backend, "build_generate_argv", fake_argv)
+    if result in {"dry_run", "no_ffprobe"}:
+        monkeypatch.setattr(backend.shutil, "which", lambda name: None)
+    if result == "interrupted":
+        def stop(argv, *args):
+            from pathlib import Path
+            Path(argv[2]).write_bytes(b"partial")
+            raise KeyboardInterrupt
+        monkeypatch.setattr(backend, "_run_process", stop)
+
+    kwargs = dict(image=str(source), mask_image=str(source), pose=str(sample_video),
                   mask_video=str(source), output=str(output), open_video=False,
-                  dry_run=result == "dry_run")
-    if result in {"missing", "empty"}:
-        with pytest.raises(RuntimeError, match="missing or empty"):
+                  replace=True, dry_run=result == "dry_run")
+    failures = {
+        "missing": (RuntimeError, "missing or empty"),
+        "empty": (RuntimeError, "missing or empty"),
+        "invalid": (RuntimeError, "not a decodable video"),
+        "preexisting": (FileExistsError, "already exists"),
+        "symlink": (FileExistsError, "already exists"),
+        "race": (FileExistsError, "refusing to overwrite"),
+        "failed": (RuntimeError, "exit 42"),
+        "interrupted": (KeyboardInterrupt, None),
+        "no_ffprobe": (RuntimeError, "ffprobe is required"),
+    }
+    if result in failures:
+        error, message = failures[result]
+        with pytest.raises(error, match=message):
             run_edit(**kwargs)
         states = list(jobs_root("editvideo").glob("*/state.json"))
         assert len(states) == 1
         loaded = Job.load("editvideo", states[0].parent.name)
-        assert loaded.status == "failed"
-        assert loaded.stages[-1]["status"] == "failed"
+        expected_status = "cancelled" if result == "interrupted" else "failed"
+        assert loaded.status == loaded.stages[-1]["status"] == expected_status
         assert "output" not in loaded.meta
     else:
         job = run_edit(**kwargs)
         assert job.status == ("dry_run" if result == "dry_run" else "completed")
         if result == "valid":
-            assert job.meta["output"] == str(output.resolve())
-            assert (job.dir / output.name).read_bytes() == output.read_bytes()
+            assert job.meta["output"] == str(output)
+            assert (job.dir / output.name).read_bytes() == output.read_bytes() == sample_video.read_bytes()
         else:
-            assert not output.exists()
             assert "output" not in job.meta
 
+    assert not list(output.parent.glob(".scail-output-*"))
+    if result in {"dry_run", "preexisting", "symlink", "no_ffprobe"}:
+        assert not marker.exists()
+    if result == "preexisting":
+        assert output.read_bytes() == sample_video.read_bytes()
+    elif result == "symlink":
+        assert output.is_symlink()
+    elif result == "race":
+        assert output.read_bytes() == b"concurrent writer"
+    elif result != "valid":
+        assert not output.exists()
+    if result == "dry_run":
+        assert requests[0].save_file == output
+    elif requests:
+        assert requests[0].save_file.parent.parent == output.parent
+        assert requests[0].save_file != output
+    assert all(req.replace_flag for req in requests)
 
-@pytest.mark.parametrize("result", ["missing", "empty", "valid", "dry_run"])
-def test_backend_validates_explicit_output(tmp_path, monkeypatch, result):
-    from types import SimpleNamespace
 
-    from ai_media.editvideo import backend
+def test_validator_rejects_audio_only(tmp_path):
+    import shutil
+    import subprocess
 
-    output = tmp_path / "generated.mp4"
-    req = GenerateRequest(image=output, mask_image=output, pose=output, mask_video=output,
-                          save_file=output, dry_run=result == "dry_run")
-    monkeypatch.setattr(backend, "build_generate_argv", lambda req: ["fake-generate"])
-    monkeypatch.setattr(backend.paths, "scail_repo", lambda: tmp_path)
+    from ai_media.editvideo.backend import _validate_video
 
-    def fake_run(*args, **kwargs):
-        if result == "empty":
-            output.write_bytes(b"")
-        elif result == "valid":
-            output.write_bytes(b"fake video bytes")
-        return SimpleNamespace(returncode=0, stdout="", stderr="")
-
-    monkeypatch.setattr(backend.subprocess, "run", fake_run)
-    if result in {"missing", "empty"}:
-        with pytest.raises(RuntimeError, match="missing or empty"):
-            backend.run_generate(req)
-    else:
-        meta = backend.run_generate(req)
-        if result == "valid":
-            assert meta["output"] == str(output.resolve())
-        else:
-            assert "returncode" not in meta
-            assert not output.exists()
+    ffmpeg, ffprobe = shutil.which("ffmpeg"), shutil.which("ffprobe")
+    if not ffmpeg or not ffprobe:
+        pytest.skip("requires ffmpeg and ffprobe")
+    audio = tmp_path / "audio-only.mp4"
+    subprocess.run(
+        [ffmpeg, "-v", "error", "-f", "lavfi", "-i", "sine=f=440:d=0.2",
+         "-c:a", "aac", str(audio)],
+        check=True, timeout=20,
+    )
+    with pytest.raises(RuntimeError, match="no video frames decoded"):
+        _validate_video(audio, ffprobe)

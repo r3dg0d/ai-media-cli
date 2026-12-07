@@ -22,7 +22,7 @@ from ai_media.shared.ui import banner, error, success
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="editvideo",
-        description="Local SCAIL-2 character animation / video edit jobs",
+        description="Local SCAIL-2 animation, Wan video generation, and video editing",
     )
     p.add_argument("--version", action="store_true")
     p.add_argument("--json", action="store_true", help="JSON output where applicable")
@@ -64,6 +64,55 @@ def build_parser() -> argparse.ArgumentParser:
     smoke.add_argument("--model", default="SCAIL-14B")
     smoke.add_argument("--dry-run", action="store_true")
     smoke.add_argument("-o", "--output", default=None)
+
+    interp = sub.add_parser("interpolate", help="Increase FPS locally with motion compensation")
+    interp.add_argument("video")
+    interp.add_argument("-o", "--output", required=True)
+    interp.add_argument("--fps", type=int, default=60)
+    interp.add_argument("--timeout", type=int, default=300)
+
+    soundtrack = sub.add_parser(
+        "soundtrack", help="Add or explicitly replace a soundtrack on a local H.264 MP4"
+    )
+    soundtrack.add_argument(
+        "video", help="Silent H.264 MP4, or H.264 with one AAC track for replacement"
+    )
+    soundtrack.add_argument("--audio", required=True, help="Local PCM16 or PCM24 WAV")
+    soundtrack.add_argument(
+        "--audio-fit",
+        choices=("strict", "pad", "trim"),
+        default="strict",
+        help="Match durations (default), pad short WAV with silence, or trim long WAV at its tail",
+    )
+    soundtrack.add_argument(
+        "--replace-audio",
+        action="store_true",
+        help="Replace exactly one source AAC track in the new file; never edit the source",
+    )
+    soundtrack.add_argument("-o", "--output", required=True, help="New MP4 path")
+    soundtrack.add_argument("--timeout", type=int, default=90)
+    soundtrack.add_argument("--dry-run", action="store_true")
+
+    wan = sub.add_parser("generate-wan", help="Generate silent video locally from text or an image with Wan2.2 TI2V 5B")
+    wan.add_argument("--sd-cli", required=True, help="Trusted local stable-diffusion.cpp executable")
+    wan.add_argument("--diffusion-model", required=True)
+    wan.add_argument("--t5xxl", required=True, help="UMT5-XXL text encoder")
+    wan.add_argument("--vae", required=True, help="Wan 2.2 VAE")
+    wan.add_argument("--image", help="Local PNG, JPEG, or WebP matching output dimensions")
+    wan.add_argument("-p", "--prompt", required=True)
+    wan.add_argument("-o", "--output", required=True)
+    wan.add_argument("--width", type=int, default=832)
+    wan.add_argument("--height", type=int, default=480)
+    wan.add_argument("--frames", type=int, default=33)
+    wan.add_argument("--fps", type=int, default=8)
+    wan.add_argument("--steps", type=int, default=28)
+    wan.add_argument("--seed", type=int, default=42)
+    wan.add_argument("--timeout", type=int, default=900)
+    wan.add_argument("--offload", action=argparse.BooleanOptionalAction, default=True)
+    wan.add_argument("--gpu-lock", action="store_true", help="Opt into the shared music/Wan advisory GPU reservation (Linux)")
+    wan.add_argument("--cancellable", action="store_true",
+                     help="Linux: allow requests from ai-media jobs cancel --kind wan")
+    wan.add_argument("--dry-run", action="store_true")
 
     st = sub.add_parser("status", help="Job status")
     st.add_argument("job_id")
@@ -146,6 +195,100 @@ def main(argv: list[str] | None = None) -> None:
             error("xdg-open / video opener failed (not Kitty)")
             sys.exit(2)
         success(f"opened {out}")
+        sys.exit(0)
+
+    if args.cmd == "interpolate":
+        from subprocess import TimeoutExpired
+
+        from ai_media.editvideo.interpolate import interpolate
+
+        if dry:
+            print(json.dumps({"status": "planned", "method": "ffmpeg-minterpolate-mci",
+                              "input": args.video, "target_fps": args.fps, "output": args.output}))
+            sys.exit(0)
+        try:
+            result = interpolate(args.video, args.output, args.fps, args.timeout)
+        except (OSError, RuntimeError, ValueError, TimeoutExpired) as exc:
+            error(str(exc))
+            sys.exit(2)
+        print(json.dumps(result, indent=2))
+        sys.exit(0)
+
+    if args.cmd == "soundtrack":
+        from subprocess import TimeoutExpired
+
+        from ai_media.editvideo.soundtrack import attach_soundtrack
+
+        try:
+            result = attach_soundtrack(
+                args.video,
+                args.audio,
+                args.output,
+                timeout=args.timeout,
+                dry_run=dry,
+                audio_fit=args.audio_fit,
+                replace_audio=args.replace_audio,
+            )
+        except (OSError, RuntimeError, ValueError, TimeoutExpired) as exc:
+            error(str(exc))
+            sys.exit(2)
+        print(json.dumps(result, indent=2))
+        sys.exit(0)
+
+    if args.cmd == "generate-wan":
+        from contextlib import nullcontext
+        from subprocess import TimeoutExpired
+
+        from ai_media.editvideo.wan import generate_wan
+        from ai_media.shared.cancellation import JobCancelled, offer_cancellation
+
+        job = None
+
+        def record(state: str) -> None:
+            if job is not None:
+                try:
+                    job.status = state
+                    job.save()
+                except OSError:
+                    print("warning: could not update Wan job status", file=sys.stderr)
+
+        try:
+            if args.cancellable and not dry:
+                if sys.platform != "linux":
+                    raise ValueError("--cancellable is available on Linux only")
+                job = Job.create("wan")
+                job.status = "running"
+                job.save()
+            with (offer_cancellation(job.job_id, kind="wan") if job else nullcontext()) as control:
+                try:
+                    result = generate_wan(
+                        sd_cli=args.sd_cli, diffusion_model=args.diffusion_model, t5xxl=args.t5xxl,
+                        vae=args.vae, prompt=args.prompt, output=args.output, width=args.width,
+                        height=args.height, frames=args.frames, fps=args.fps, steps=args.steps,
+                        seed=args.seed, timeout=args.timeout, offload=args.offload, dry_run=dry,
+                        image=args.image, gpu_lock=args.gpu_lock, control=control,
+                    )
+                except JobCancelled:
+                    raise
+                except (OSError, RuntimeError, ValueError, TimeoutExpired) as exc:
+                    if control is not None and control.finish():
+                        raise JobCancelled() from exc
+                    raise
+        except JobCancelled:
+            record("cancelled")
+            print("editvideo: Wan job cancelled", file=sys.stderr)
+            sys.exit(130)
+        except KeyboardInterrupt:
+            record("cancelled")
+            raise
+        except (OSError, RuntimeError, ValueError, TimeoutExpired) as exc:
+            record("failed")
+            error(str(exc))
+            sys.exit(2)
+        record("completed")
+        if job is not None:
+            result["job_id"] = job.job_id
+        print(json.dumps(result, indent=2))
         sys.exit(0)
 
     if args.cmd in {"run", "smoke"}:

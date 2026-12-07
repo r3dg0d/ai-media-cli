@@ -2,10 +2,15 @@
 
 from __future__ import annotations
 
+import json
 import os
+import shutil
+import signal
+import stat
 import subprocess
 import sys
-from dataclasses import dataclass
+import tempfile
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
@@ -92,13 +97,13 @@ def build_generate_argv(req: GenerateRequest) -> list[str]:
         "--target_w",
         str(req.target_w),
         "--image",
-        str(req.image),
+        str(req.image.resolve()),
         "--mask_image",
-        str(req.mask_image),
+        str(req.mask_image.resolve()),
         "--pose",
-        str(req.pose),
+        str(req.pose.resolve()),
         "--mask_video",
-        str(req.mask_video),
+        str(req.mask_video.resolve()),
         "--prompt",
         req.prompt,
         "--offload_model",
@@ -123,48 +128,103 @@ def build_generate_argv(req: GenerateRequest) -> list[str]:
     return argv
 
 
-def run_generate(req: GenerateRequest, *, env: dict[str, str] | None = None) -> dict[str, Any]:
-    argv = build_generate_argv(req)
-    repo = paths.scail_repo()
-    assert repo is not None
-    run_env = os.environ.copy()
-    run_env["LD_LIBRARY_PATH"] = nixos_ld_library_path()
-    # Ensure SCAIL repo is importable
-    pp = run_env.get("PYTHONPATH", "")
-    run_env["PYTHONPATH"] = str(repo) + (os.pathsep + pp if pp else "")
-    if env:
-        run_env.update(env)
-
-    meta: dict[str, Any] = {
-        "argv": argv,
-        "cwd": str(repo),
-        "dry_run": req.dry_run,
-    }
-    if req.dry_run:
-        return meta
-
-    proc = subprocess.run(
-        argv,
-        cwd=str(repo),
-        env=run_env,
-        check=False,
-        capture_output=True,
-        text=True,
-    )
-    meta["returncode"] = proc.returncode
-    meta["stdout_tail"] = (proc.stdout or "")[-8000:]
-    meta["stderr_tail"] = (proc.stderr or "")[-8000:]
+def _run_process(argv: list[str], repo: Path, env: dict[str, str]) -> dict[str, Any]:
+    with subprocess.Popen(
+        argv, cwd=repo, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        text=True, errors="replace", start_new_session=os.name == "posix",
+    ) as proc:
+        try:
+            stdout, stderr = proc.communicate()
+        except KeyboardInterrupt:
+            try:
+                if os.name == "posix":
+                    os.killpg(proc.pid, signal.SIGKILL)
+                else:
+                    proc.kill()
+            except ProcessLookupError:
+                pass
+            proc.wait()
+            raise
+    meta = {"returncode": proc.returncode, "stdout_tail": stdout[-8000:],
+            "stderr_tail": stderr[-8000:]}
     if proc.returncode != 0:
         raise RuntimeError(
             f"generate.py failed (exit {proc.returncode}). "
             f"stderr_tail:\n{meta['stderr_tail']}"
         )
-    if req.save_file is not None:
-        if not req.save_file.is_file() or req.save_file.stat().st_size == 0:
-            raise RuntimeError(
-                f"generation returned success but output video is missing or empty: {req.save_file}"
-            )
-        meta["output"] = str(req.save_file.resolve())
+    return meta
+
+
+def _validate_video(path: Path, ffprobe: str) -> None:
+    try:
+        info = path.lstat()
+    except FileNotFoundError:
+        raise RuntimeError("generation returned success but output video is missing or empty") from None
+    if not stat.S_ISREG(info.st_mode) or info.st_size == 0:
+        raise RuntimeError("generation returned success but output video is missing or empty (a regular file is required)")
+
+    # Smoke-decode a bounded sample rather than trusting container metadata or
+    # decoding the entire render. Uppercase V excludes cover art and thumbnails.
+    argv = [ffprobe, "-v", "error", "-protocol_whitelist", "file", "-select_streams", "V:0",
+            "-read_intervals", "%+#256", "-count_frames",
+            "-show_entries", "stream=width,height,nb_read_frames", "-of", "json", str(path)]
+    try:
+        probe = subprocess.run(argv, capture_output=True, text=True, errors="replace",
+                               timeout=30, check=False)
+        if probe.returncode or probe.stderr.strip():
+            raise ValueError(probe.stderr.strip()[-1000:] or f"ffprobe exit {probe.returncode}")
+        streams = json.loads(probe.stdout).get("streams", [])
+        if any(int(s["width"]) > 0 and int(s["height"]) > 0 and
+               int(s["nb_read_frames"]) > 0 for s in streams):
+            return
+    except (OSError, subprocess.TimeoutExpired, KeyError, TypeError, ValueError) as exc:
+        raise RuntimeError(f"generation output is not a decodable video: {exc}") from exc
+    raise RuntimeError("generation output is not a decodable video: no video frames decoded")
+
+
+def run_generate(req: GenerateRequest, *, env: dict[str, str] | None = None) -> dict[str, Any]:
+    repo = paths.scail_repo()
+    if repo is None:
+        raise ScailNotReadyError("SCAIL-2 repo not found (set AI_MEDIA_SCAIL_REPO)")
+    meta: dict[str, Any] = {"cwd": str(repo), "dry_run": req.dry_run}
+    if req.dry_run:
+        return {**meta, "argv": build_generate_argv(req)}
+    if req.save_file is None:
+        raise ValueError("real generation requires an explicit output path")
+
+    # Do not resolve the final filename: an existing symlink is also occupied.
+    target = req.save_file.absolute()
+    if os.path.lexists(target):
+        raise FileExistsError(f"output already exists; choose another path: {target}")
+    ffprobe = shutil.which("ffprobe")
+    if not ffprobe:
+        raise RuntimeError("ffprobe is required to verify generated video before publication")
+    target.parent.mkdir(parents=True, exist_ok=True)
+
+    run_env = os.environ.copy()
+    run_env["LD_LIBRARY_PATH"] = nixos_ld_library_path()
+    pp = run_env.get("PYTHONPATH", "")
+    run_env["PYTHONPATH"] = str(repo) + (os.pathsep + pp if pp else "")
+    if env:
+        run_env.update(env)
+
+    # A private staging directory on the destination filesystem isolates this
+    # invocation and keeps partial output out of the requested path.
+    with tempfile.TemporaryDirectory(prefix=".scail-output-", dir=target.parent) as stage:
+        working = Path(stage) / target.name
+        argv = build_generate_argv(replace(req, save_file=working))
+        meta["argv"] = argv
+        meta.update(_run_process(argv, repo, run_env))
+        _validate_video(working, ffprobe)
+        try:
+            # Unlike rename/replace, link is atomic AND refuses an occupied
+            # destination, including one created after the early check.
+            os.link(working, target, follow_symlinks=False)
+        except FileExistsError:
+            raise FileExistsError(f"output appeared during generation; refusing to overwrite: {target}") from None
+        except OSError as exc:
+            raise RuntimeError(f"could not publish video without overwriting: {exc}") from exc
+    meta["output"] = str(target)
     return meta
 
 

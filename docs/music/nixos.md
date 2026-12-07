@@ -24,6 +24,21 @@ CUDA backend venvs on NixOS (needs the GPU machine).
 
 ## Flake
 
+This repository tracks `flake.lock`, including the interdependent nixpkgs,
+flake-utils and systems inputs. From a checkout, use a lock-preserving build:
+
+```bash
+nix flake metadata --no-update-lock-file .
+nix build --no-update-lock-file --no-link .#ai-media-cli
+```
+
+Add `--offline` to both commands when the exact locked inputs and build
+dependencies are already available in the local store/cache. An offline
+failure on a fresh machine is not an instruction to update the lock. Input
+updates are deliberate: review `flake.lock` changes and rerun the package
+checks before committing them. This locks the lightweight Nix CLI/MCP
+package, not separately installed model weights or backend Python venvs.
+
 ```nix
 {
   inputs.ai-media-cli.url = "github:r3dg0d/ai-media-cli";
