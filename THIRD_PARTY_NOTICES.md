@@ -37,3 +37,20 @@ its licence.
 
 Upstream backend code is installed into separate venvs by
 `prompt2music backends install` and is not redistributed here.
+
+## RRDB x4plus architecture compatibility
+
+The optional AI Media CPU runner implements the 3/3 RGB, 23-block
+RRDBNet layout from [BasicSR v1.4.2](https://github.com/XPixelGroup/BasicSR/blob/v1.4.2/basicsr/archs/rrdbnet_arch.py),
+copyright 2018–2022 BasicSR Authors, Apache-2.0
+([upstream license](https://github.com/XPixelGroup/BasicSR/blob/v1.4.2/LICENSE.txt)),
+using the x4plus configuration from [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN/blob/v0.3.0/inference_realesrgan.py).
+The independent implementation retains checkpoint parameter names and
+graph structure, not upstream Python loader/auto-fetch code.
+[Kornia's RRDBNet](https://github.com/kornia/kornia/blob/main/kornia/models/rrdbnet.py)
+(Apache-2.0; copyright Kornia Team) was separately reviewed as a
+matching reference, not incorporated as a package or vendored file.
+No original checkpoint, conversion, or synthetic tensor file is included.
+Kornia's separately sourced safetensors conversion is
+[licensed BSD-3-Clause](https://huggingface.co/kornia/real_esrgan/blob/e500e0f0d4f4b0ccb900d1b65442568ef382d6cf/LICENSE),
+copyright 2021 Xintao Wang.

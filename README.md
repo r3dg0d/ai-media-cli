@@ -6,6 +6,7 @@ Local-first AI media CLI suite for Vincent ([@r3dg0d](https://github.com/r3dg0d)
 | ------- | ---- |
 | `text2img` / `img2img` *(Python entry points)* | Qwen-Image-2.1 text → image / edit |
 | `text2img-qwen` / `img2img-qwen` *(NixOS wrappers)* | Same Qwen CLIs without shadowing system LLaDA |
+| `ai-media image generate / edit` | Local text-to-image and img2img over an explicit [stable-diffusion.cpp runner](docs/local-image.md) |
 | `3dai` | Multi-stage 3D asset pipeline (TRELLIS.2, fail-closed) |
 | `editvideo` | SCAIL-2 character animation / video jobs |
 | `prompt2music` / `aimusic` / `ai-media music` | Local music generation (ACE-Step 1.5, Stable Audio 3, MusicGen, HeartMuLa, YuE2), audio toolkit, stems, jobs |
@@ -166,3 +167,7 @@ record cancellation. Native backend calls may delay Python signal delivery;
 see [Python signal execution](https://docs.python.org/3/library/signal.html#execution-of-python-signal-handlers).
 Real GPU inference and arbitrary backend descendant cleanup are not established
 by the CPU-only signal tests.
+
+For an offline, CPU-only comparison when evaluating image restoration,
+use [`ai-media image resize`](docs/image-resize.md) with bicubic or Lanczos.
+It creates a verified PNG without opening, downloading, or running a model.

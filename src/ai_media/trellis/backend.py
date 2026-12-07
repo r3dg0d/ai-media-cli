@@ -29,6 +29,17 @@ def _ensure_repo_on_path() -> Path | None:
     return None
 
 
+def _cuda_device_name(torch: Any) -> str:
+    try:
+        if torch.cuda.is_available():
+            return str(torch.cuda.get_device_name(0))
+    except (OSError, RuntimeError) as exc:
+        raise TrellisNotInstalledError(f"CUDA initialization failed: {exc}") from exc
+    raise TrellisNotInstalledError(
+        "CUDA is unavailable in this Python environment; check PyTorch and the NVIDIA driver"
+    )
+
+
 @dataclass
 class TrellisBackend:
     model_id: str = DEFAULT_MODEL
@@ -45,17 +56,16 @@ class TrellisBackend:
         }
         try:
             import torch
-
-            info["torch"] = True
-            info["cuda"] = bool(torch.cuda.is_available())
-            info["cuda_name"] = (
-                torch.cuda.get_device_name(0) if torch.cuda.is_available() else None
-            )
-        except ImportError:
-            info["torch"] = False
-            info["cuda"] = False
-            info["status"] = "needs_setup"
+        except (ImportError, OSError, RuntimeError) as exc:
+            info.update(torch=False, cuda=False, status="needs_setup",
+                        import_error=f"PyTorch could not load: {exc}")
             return info
+        info["torch"] = True
+        try:
+            info["cuda_name"] = _cuda_device_name(torch)
+            info["cuda"] = True
+        except TrellisNotInstalledError as exc:
+            info.update(cuda=False, cuda_name=None, cuda_error=str(exc))
 
         os.environ.setdefault("ATTN_BACKEND", "xformers")
         try:
@@ -76,7 +86,9 @@ class TrellisBackend:
             info["o_voxel"] = False
             info["o_voxel_error"] = f"{type(e).__name__}: {e}"
 
-        info["status"] = "ready" if info.get("o_voxel") else "partial"
+        info["status"] = (
+            "needs_setup" if not info["cuda"] else "ready" if info["o_voxel"] else "partial"
+        )
         return info
 
     def _ensure_pipeline(self) -> Any:
@@ -87,10 +99,12 @@ class TrellisBackend:
         os.environ.setdefault("OPENCV_IO_ENABLE_OPENEXR", "1")
         os.environ.setdefault("ATTN_BACKEND", "xformers")
         try:
+            import torch
             from trellis2.pipelines import Trellis2ImageTo3DPipeline
             from trellis2.pipelines import rembg as rembg_mod
         except Exception as e:
             raise TrellisNotInstalledError(str(e)) from e
+        _cuda_device_name(torch)
         # HF pipeline.json pins gated briaai/RMBG-2.0; force ungated BiRefNet.
         _orig_biref = rembg_mod.BiRefNet
 

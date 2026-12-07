@@ -1,0 +1,6 @@
+singleton ImageState 1.0 ImageState.qml
+ImageCard 1.0 ImageCard.qml
+ImageForm 1.0 ImageForm.qml
+ImagePanel 1.0 ImagePanel.qml
+singleton ImageJobsState 1.0 ImageJobsState.qml
+ImageJobHistory 1.0 ImageJobHistory.qml

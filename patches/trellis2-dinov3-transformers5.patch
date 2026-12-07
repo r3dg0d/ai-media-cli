@@ -1,6 +1,6 @@
 --- a/trellis2/modules/image_feature_extractor.py
 +++ b/trellis2/modules/image_feature_extractor.py
-@@ -83,13 +83,23 @@ class DinoV3FeatureExtractor:
+@@ -83,10 +83,19 @@ class DinoV3FeatureExtractor:
          hidden_states = self.model.embeddings(image, bool_masked_pos=None)
          position_embeddings = self.model.rope_embeddings(image)
  

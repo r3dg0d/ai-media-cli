@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from ai_media.editvideo import paths
-from ai_media.editvideo.backend import GenerateRequest, ScailNotReadyError, run_generate
+from ai_media.editvideo.backend import GenerateRequest, run_generate
 from ai_media.editvideo.jobs import new_job
 from ai_media.editvideo.models import default_model
 from ai_media.editvideo.preprocess import write_probe
@@ -101,8 +101,7 @@ def run_edit(
 
     model_name = (model or default_model()).upper()
     out_dir = paths.default_output_dir()
-    out_dir.mkdir(parents=True, exist_ok=True)
-    stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    stamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
     save_file = Path(output) if output else out_dir / f"scail2_{example or 'run'}_{stamp}.mp4"
 
     job = new_job(
@@ -185,11 +184,6 @@ def run_edit(
                 # the prompt must not leave a finished job stuck at "running".
                 job.status = "completed"
                 job.add_stage("generate", "done", output=str(save_file))
-        except ScailNotReadyError as e:
-            job.add_stage("generate", "failed", error=str(e))
-            job.status = "failed"
-            job.save()
-            raise
         except Exception as e:  # noqa: BLE001
             job.add_stage("generate", "failed", error=str(e))
             job.status = "failed"

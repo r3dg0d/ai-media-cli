@@ -109,6 +109,11 @@ def _qwen_status() -> dict[str, object]:
 
 def main(argv: list[str] | None = None) -> None:
     raw = sys.argv[1:] if argv is None else list(argv)
+    if raw and raw[0] == "image":
+        from ai_media.image.cli import main as image_main
+
+        image_main(raw[1:])
+        return
     if raw and raw[0] == "music":
         # Router: `ai-media music ...` is the prompt2music CLI.
         from ai_media.music.cli import main as music_main_for
@@ -119,7 +124,25 @@ def main(argv: list[str] | None = None) -> None:
     sub = parser.add_subparsers(dest="cmd")
     doctor = sub.add_parser("doctor", help="Environment diagnostics")
     doctor.add_argument("--json", action="store_true", help="JSON output")
+    sub.add_parser("image", help="Local generation and img2img via a trusted sd-cli runner")
     sub.add_parser("music", help="Music generation (prompt2music); see `ai-media music --help`")
+    jobs = sub.add_parser("jobs", help="Redacted recent image, 3D and video job states")
+    jobs.add_argument("--json", action="store_true", help="JSON output (also the default)")
+    jobs.add_argument(
+        "--limit", type=int, default=10, metavar="1..50",
+        help="maximum rows; oversized histories are reported as partial",
+    )
+    job_actions = jobs.add_subparsers(dest="job_action")
+    cancel = job_actions.add_parser("cancel", help="Request cooperative cancellation of an opted-in image, Wan or 3D job")
+    cancel.add_argument("id", metavar="JOB_ID")
+    cancel.add_argument("--kind", choices=["image", "wan", "3dai"], default="image",
+                        help="job kind (default: image)")
+    cancel.add_argument("--json", action="store_true", help="JSON output (also the default)")
+    artifact = job_actions.add_parser(
+        "artifact", help="Verify a completed local 3dai GLB against its integrity manifest",
+    )
+    artifact.add_argument("id", metavar="JOB_ID")
+    artifact.add_argument("--json", action="store_true", help="JSON output (also the default)")
     parser.add_argument("--version", action="store_true", help="Print version")
     args = parser.parse_args(argv)
     if args.version or args.cmd is None:
@@ -132,6 +155,33 @@ def main(argv: list[str] | None = None) -> None:
             sys.exit(0)
         print(__version__)
         sys.exit(0)
+    if args.cmd == "jobs":
+        if args.job_action == "artifact":
+            from ai_media.shared.job_artifact import verify_artifact
+
+            try:
+                result = verify_artifact(args.id)
+            except ValueError as exc:
+                parser.error(str(exc))
+            print(json.dumps(result))
+            return
+        if args.job_action == "cancel":
+            from ai_media.shared.cancellation import request_cancellation
+
+            try:
+                request_cancellation(args.id, kind=args.kind)
+            except ValueError as exc:
+                parser.error(str(exc))
+            print(json.dumps({"schema": 1, "id": args.id, "status": "requested"}))
+            return
+        from ai_media.shared.job_history import scan_jobs
+
+        try:
+            result = scan_jobs(args.limit)
+        except ValueError as exc:
+            parser.error(str(exc))
+        print(json.dumps(result.payload()))
+        return
     if args.cmd == "doctor":
         sys.exit(run_doctor(as_json=args.json))
     parser.print_help()
